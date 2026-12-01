@@ -1,39 +1,77 @@
-/* Shin AI Christmas — compact, sidebar-safe seasonal theme */
+/* Shin AI Christmas: decoration in unused horizontal header space only. */
 (()=>{
 'use strict';
 function init(){
+ if(document.getElementById('shin-xmas-header-art'))return;
  const nav=document.getElementById('agentFeatureNavInner');
- if(!nav||document.getElementById('shin-xmas-toggle'))return;
- const css=document.createElement('style');
- css.id='shin-xmas-style';
- css.textContent=`
-html.shin-xmas #agentFeatureNavInner{background:linear-gradient(160deg,#731826,#9d2938)!important;border-radius:10px}
-html.shin-xmas #agentFeatureNavInner [data-target]{color:#fff!important;background:transparent!important;border-color:#ffffff32!important}
-html.shin-xmas #agentFeatureNavInner [data-target] span{color:inherit!important}
-html.shin-xmas #agentFeatureNavInner [data-target].is-active,html.shin-xmas #agentFeatureNavInner [data-target][aria-selected="true"],html.shin-xmas #agentFeatureNavInner [data-target][aria-current="page"]{background:#fff1d9!important;color:#7d1929!important}
-html.shin-xmas #agentFeatureNavInner [data-target]:focus-visible{outline:2px solid #f1be55!important;outline-offset:-2px}
-#shin-xmas-footer{box-sizing:border-box;display:none;position:relative;isolation:isolate;width:100%;max-width:100%;min-width:0;height:86px;max-height:86px;margin:6px 0;overflow:hidden;border-radius:9px;background:linear-gradient(155deg,#731826,#a02b39);pointer-events:none}
-html.shin-xmas #shin-xmas-footer{display:block}
-#shin-xmas-footer .winter-art{position:absolute;display:block;left:50%;bottom:0;transform:translateX(-50%);width: min(100%,96px);height:72px;max-width:100%}
-#shin-xmas-footer .lights{position:absolute;inset:0 3px auto;display:flex;justify-content:space-around;gap:2px;overflow:hidden;height:12px}
-#shin-xmas-footer .lights i{flex:0 1 5px;min-width:2px;height:5px;margin-top:3px;border-radius:50%;background:#ffe5a0;box-shadow:0 0 6px 2px #f8c66e;animation:shinXmasGlow 2.2s ease-in-out infinite alternate}
-#shin-xmas-footer .flake{position:absolute;top:-12px;color:#fff;font:10px system-ui;opacity:.75;animation:shinXmasFall linear infinite}
-#shin-xmas-footer svg circle[fill="#ffd56b"],#shin-xmas-footer svg g[fill="#ffd56b"] circle{animation:shinXmasGlow 1.7s infinite alternate}
-#shin-xmas-toggle{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:4px 0;padding:5px 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d1d7d8;border-radius:6px;background:#fff;color:#305345;font:600 11px/1.4 system-ui;cursor:pointer}
-@keyframes shinXmasGlow{from{opacity:.45}to{opacity:1}}
-@keyframes shinXmasFall{to{transform:translate(8px,105px)}}
-@media(prefers-reduced-motion:reduce){#shin-xmas-footer *{animation:none!important}#shin-xmas-footer .flake{display:none}}
+ if(!nav)return;
+ const style=document.createElement('style');
+ style.textContent=`
+#shin-xmas-header-art{position:fixed;display:none;box-sizing:border-box;overflow:hidden;pointer-events:none;z-index:20;border-radius:5px;background:linear-gradient(105deg,#92303a,#721b29 46%,#173c59);contain:layout paint}
+#shin-xmas-header-art svg{display:block;width:100%;height:100%}
+#shin-xmas-header-art .light{animation:shinHeaderGlow 1.8s ease-in-out infinite alternate}
+#shin-xmas-header-art .snow{animation:shinHeaderSnow 3s linear infinite}
+#shin-xmas-header-art button{pointer-events:auto;position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:3px 5px;background:#fff8e8;color:#70202a;border:1px solid #dbc6a6;border-radius:5px;white-space:nowrap;font:600 10px/1.2 system-ui;cursor:pointer}
+#shin-xmas-header-art[data-on="false"]{background:transparent}
+#shin-xmas-header-art[data-on="false"] svg{visibility:hidden}
+@keyframes shinHeaderGlow{from{opacity:.4}to{opacity:1}}
+@keyframes shinHeaderSnow{from{transform:translateY(-12px)}to{transform:translateY(48px)}}
+@media(prefers-reduced-motion:reduce){#shin-xmas-header-art *{animation:none!important}}
+@media print{#shin-xmas-header-art{display:none!important}}
 `;
- document.head.append(css);
- const footer=document.createElement('div');footer.id='shin-xmas-footer';footer.setAttribute('aria-hidden','true');
- footer.innerHTML='<div class="lights">'+Array.from({length:12},(_,i)=>'<i style="animation-delay:-'+(i%6)*.35+'s"></i>').join('')+'</div>'+"<svg class=\"winter-art\" viewBox=\"0 0 150 132\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"#f5fbff\" d=\"M0 122Q50 107 90 117T150 118V132H0Z\"/><rect x=\"110\" y=\"99\" width=\"9\" height=\"23\" rx=\"2\" fill=\"#875239\"/><path fill=\"#1c8053\" d=\"M115 9 91 49h12L82 78h16L73 111h78l-25-33h16l-21-29h12Z\"/><path fill=\"#e6f6ff\" d=\"m115 9-12 22 12-5 12 5Z M103 48l-10 16 20-6 21 6-11-16Z\"/><path fill=\"#ffdb70\" d=\"m115 2 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z\"/><g fill=\"#ffd56b\"><circle cx=\"108\" cy=\"40\" r=\"3\"/><circle cx=\"123\" cy=\"54\" r=\"3\"/><circle cx=\"99\" cy=\"75\" r=\"3\"/><circle cx=\"130\" cy=\"84\" r=\"3\"/><circle cx=\"115\" cy=\"99\" r=\"3\"/></g><g fill=\"#e84754\"><circle cx=\"120\" cy=\"35\" r=\"3\"/><circle cx=\"109\" cy=\"64\" r=\"4\"/><circle cx=\"93\" cy=\"96\" r=\"4\"/></g><path fill=\"#bb2738\" d=\"M8 121V99Q10 77 36 77T67 99V121Z\"/><circle cx=\"37\" cy=\"63\" r=\"25\" fill=\"#fff4e9\"/><circle cx=\"37\" cy=\"55\" r=\"17\" fill=\"#f5bc9d\"/><path fill=\"#fff\" d=\"M17 61Q10 79 37 88Q64 79 57 61Q44 74 37 65Q30 74 17 61\"/><path fill=\"#c82b3e\" d=\"M12 47Q10 8 42 17Q62 23 61 48Z\"/><rect x=\"10\" y=\"42\" width=\"53\" height=\"10\" rx=\"5\" fill=\"white\"/><circle cx=\"43\" cy=\"17\" r=\"8\" fill=\"white\"/><g fill=\"#44302d\"><circle cx=\"30\" cy=\"55\" r=\"2\"/><circle cx=\"44\" cy=\"55\" r=\"2\"/></g><circle cx=\"37\" cy=\"61\" r=\"4\" fill=\"#e98f83\"/><rect x=\"21\" y=\"106\" width=\"32\" height=\"8\" rx=\"3\" fill=\"#2f2730\"/><rect x=\"33\" y=\"105\" width=\"9\" height=\"10\" rx=\"1\" fill=\"#ffda78\"/><rect x=\"62\" y=\"108\" width=\"22\" height=\"16\" rx=\"2\" fill=\"#d53c47\"/><path stroke=\"#ffdc80\" stroke-width=\"4\" d=\"M73 108v16M62 114h22\"/></svg>";
- for(let i=0;i<12;i++){const f=document.createElement('span');f.className='flake';f.textContent=i%3?'·':'❄';f.style.cssText='left:'+(i*37%100)+'%;animation-duration:'+(3+i%4)+'s;animation-delay:-'+i*.47+'s';footer.append(f)}
- const toggle=document.createElement('button');toggle.id='shin-xmas-toggle';toggle.type='button';
- // Never put decorations before navigation or inside its list.
- nav.after(toggle,footer);
- let enabled=new Date().getMonth()===11;try{const v=localStorage.getItem('shin-xmas-theme');if(v!==null)enabled=v==='on'}catch{}
- function apply(){document.documentElement.classList.toggle('shin-xmas',enabled);toggle.textContent=enabled?'Noel: Bật':'Noel: Tắt';toggle.title=enabled?'Tắt giao diện Giáng sinh':'Bật giao diện Giáng sinh';toggle.setAttribute('aria-pressed',String(enabled))}
- toggle.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem('shin-xmas-theme',enabled?'on':'off')}catch{}apply()});apply();
+ document.head.append(style);
+ const art=document.createElement('div');art.id='shin-xmas-header-art';
+ art.innerHTML=`<svg viewBox="0 0 400 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="shinWinterSky"><stop stop-color="#92303a"/><stop offset=".52" stop-color="#74202d"/><stop offset="1" stop-color="#214967"/></linearGradient><radialGradient id="shinWinterGlow"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#ffdc72" stop-opacity="0"/></radialGradient></defs>
+ <rect width="400" height="46" fill="url(#shinWinterSky)"/>
+ <path d="M0 2 Q30 14 60 2T120 2T180 2T240 2T300 2T360 2T420 2" fill="none" stroke="#c8a56a" stroke-width=".8"/>
+ ${Array.from({length:24},(_,i)=>'<g class="light" style="animation-delay:-'+(i%5)*.31+'s"><circle cx="'+(i*17+3)+'" cy="'+(4+Math.sin(i*.9)*2+3)+'" r="6" fill="url(#shinWinterGlow)"/><circle cx="'+(i*17+3)+'" cy="'+(4+Math.sin(i*.9)*2+3)+'" r="1.5" fill="#fff0b0"/></g>').join('')}
+ <path d="M0 42Q45 35 92 41T184 41T270 40T360 38T420 42V46H0Z" fill="#dceafa"/>
+ <g transform="translate(76 12)"><path d="M0 25L14 13 28 25V31H0Z" fill="#83513d"/><path d="M-3 25 14 9 31 25 25 25 14 15 3 25Z" fill="#fff5ed"/><rect x="7" y="24" width="6" height="7" fill="#ffd27b"/><rect x="17" y="24" width="6" height="7" fill="#ffd27b"/></g>
+ ${[25,49,117,141,286,310].map((x,i)=>'<g transform="translate('+x+' '+(i%2?13:8)+')"><path d="M10 0 2 12H6L0 22H5L-3 32H23L15 22H20L14 12H18Z" fill="#215d48"/><path d="M10 0 4 10 10 7 16 10Z M6 13 2 20 10 17 18 20 14 13Z" fill="#e3eff7"/><g class="light" fill="#ffdc79"><circle cx="7" cy="14" r="1.5"/><circle cx="14" cy="22" r="1.5"/><circle cx="5" cy="28" r="1.5"/></g></g>').join('')}
+ <g transform="translate(169 7)"><path d="M2 39V31Q3 22 19 22T36 31V39Z" fill="#c72c3a"/><circle cx="19" cy="18" r="11" fill="#f2bba0"/><path d="M9 19Q5 31 19 33Q33 31 29 19Q23 26 19 22Q15 26 9 19Z" fill="#fff"/><path d="M6 15Q3 -4 18 -2Q31 0 31 15Z" fill="#e73b46"/><rect x="5" y="12" width="28" height="5" rx="2.5" fill="#fff"/><circle cx="18" cy="0" r="4" fill="#fff"/><circle cx="15" cy="18" r="1.1" fill="#49332f"/><circle cx="23" cy="18" r="1.1" fill="#49332f"/><circle cx="19" cy="21" r="2" fill="#e99085"/><path d="M32 31 41 21" stroke="#c72c3a" stroke-width="7" stroke-linecap="round"/><circle cx="42" cy="20" r="4" fill="#fff"/></g>
+ <text x="218" y="24" fill="#fff4d9" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="12">Merry</text><text x="218" y="35" fill="#fff4d9" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="12">Christmas</text>
+ ${Array.from({length:22},(_,i)=>'<circle class="snow" style="animation-delay:-'+(i*.19)+'s" cx="'+(i*67%400)+'" cy="'+(i*13%46)+'" r="'+(i%2?.65:1.1)+'" fill="#fff" opacity=".7"/>').join('')}
+ </svg><button type="button" title="Bật/tắt trang trí Giáng sinh">Noel</button>`;
+ document.body.append(art);
+ const btn=art.querySelector('button');let enabled=new Date().getMonth()===11;
+ try{const v=localStorage.getItem('shin-xmas-theme');if(v!==null)enabled=v==='on'}catch{}
+ function apply(){art.dataset.on=String(enabled);btn.setAttribute('aria-pressed',String(enabled));btn.textContent=enabled?'Noel: on':'Noel: off'}
+ btn.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem('shin-xmas-theme',enabled?'on':'off')}catch{}apply()});apply();
+ // Locate the existing horizontal app header by its real brand text and geometry.
+ // Fail closed: never attach to the sidebar or guess a free area over controls.
+ function header(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){
+   const n=w.currentNode;if(!/^\s*SHINOSUKE\s*$/i.test(n.nodeValue||''))continue;
+   for(let e=n.parentElement;e&&e!==document.body;e=e.parentElement){
+    const b=e.getBoundingClientRect();
+    if(!e.contains(nav)&&!nav.contains(e)&&b.width>=Math.min(innerWidth*.72,650)&&b.height>=28&&b.height<=120&&b.top>=-2&&b.top<140)return e;
+   }
+  }
+  return null;
+ }
+ let h=null;let raf=0;
+ function layout(){
+  raf=0;
+  if(!h||!h.isConnected)h=header();
+  if(!h){art.style.display='none';return}
+  const b=h.getBoundingClientRect();if(b.height<28||b.top<0||b.bottom>innerHeight){art.style.display='none';return}
+  const start=Math.max(0,b.left)+8,end=Math.min(innerWidth,b.right)-8,used=[];
+  function reserve(r){if(r.width>0&&r.height>0&&r.bottom>b.top&&r.top<b.bottom&&r.right>start&&r.left<end)used.push([Math.max(start,r.left-8),Math.min(end,r.right+8)])}
+  const walker=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){const n=walker.currentNode;if(!n.nodeValue.trim())continue;const range=document.createRange();range.selectNodeContents(n);for(const r of range.getClientRects())reserve(r)}
+  for(const e of h.querySelectorAll('button,a,input,select,textarea,summary,[role="button"],[tabindex],img,svg,canvas,iframe'))reserve(e.getBoundingClientRect());
+  used.sort((a,b)=>a[0]-b[0]);let pos=start,best=[0,0];
+  for(const [l,r] of [...used,[end,end]]){if(l-pos>best[1]-best[0])best=[pos,l];pos=Math.max(pos,r)}
+  const width=Math.min(450,best[1]-best[0]);if(width<180){art.style.display='none';return}
+  Object.assign(art.style,{display:'block',left:(best[1]-width)+'px',top:(b.top+2)+'px',width:width+'px',height:(b.height-4)+'px'});
+ }
+ function schedule(){if(!raf)raf=requestAnimationFrame(layout)}
+ window.addEventListener('resize',schedule,{passive:true});window.addEventListener('scroll',schedule,{passive:true});
+ new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-view','class']});
+ if(document.fonts?.ready)document.fonts.ready.then(schedule);
+ schedule();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
