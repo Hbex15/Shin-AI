@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const KEY='shin_rerun_reviewed_v1', VERSION='2026.11.28-r4';
+const KEY='shin_rerun_reviewed_v1', VERSION='2026.12.01-cloud-preview';
 const $=id=>document.getElementById(id);
 const clean=v=>String(v??'').trim();
 const norm=v=>clean(v).normalize('NFC').toLowerCase().replace(/\s+/g,' ');
@@ -258,6 +258,45 @@ function mount(){
    persist({...blank(),...x.data,feedback:Array.isArray(x.data.feedback)?x.data.feedback:[]});
    status('Đã khôi phục kho dữ liệu.');feedbackTable();run();
   }catch(e){status('Lỗi khôi phục: '+e.message);}};
+
+ // Explicit, revision-checked sync. No network traffic until user configures and signs in.
+ const cloud=document.createElement('details');cloud.open=true;
+ cloud.innerHTML='<summary>Kho dữ liệu riêng tư · Supabase</summary><p class="sr-muted">Chỉ sử dụng dự án Supabase đã được công ty cho phép. Kho local không tự tải lên. Không nhập service_role hoặc secret key.</p><div class="sr-grid"><label>Project URL<input id="srCloudUrl" type="url" placeholder="https://...supabase.co"></label><label>Publishable / anon key<input id="srCloudKey" type="text"></label><label>Email<input id="srCloudEmail" type="email" autocomplete="username"></label><label>Mật khẩu<input id="srCloudPass" type="password" autocomplete="current-password"></label></div><div class="sr-actions"><button id="srCloudLogin" type="button">Đăng nhập</button><button id="srCloudPull" type="button" disabled>Tải kho riêng tư</button><button id="srCloudPush" type="button" disabled>Lưu kho lên cloud</button><button id="srCloudLogout" type="button" disabled>Đăng xuất</button></div><p id="srCloudStatus" role="status">Chưa kết nối. Dữ liệu vẫn ở trình duyệt.</p>';
+ card.querySelector('h2').after(cloud);
+ let session=null, busy=false;
+ const cs=m=>{$('srCloudStatus').textContent=m;};
+ function controls(){for(const id of ['srCloudPull','srCloudPush','srCloudLogout'])$(id).disabled=busy||!session;$('srCloudLogin').disabled=busy||!!session;}
+ function config(){const u=new URL(clean($('srCloudUrl').value)),k=clean($('srCloudKey').value);
+  if(u.protocol!=='https:'||!(/^[a-z0-9]+\.supabase\.co$/i.test(u.hostname))||u.port||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Chỉ chấp nhận Project URL HTTPS chuẩn supabase.co.');
+  if(!k)throw Error('Thiếu publishable / anon key.');
+  if(!k.startsWith('sb_publishable_')){try{const a=k.split('.')[1];if(!a||JSON.parse(atob(a.replace(/-/g,'+').replace(/_/g,'/'))).role!=='anon')throw Error();}catch(_){throw Error('Chỉ chấp nhận publishable hoặc anon key.');}}
+  return {url:u.origin,key:k};}
+ async function req(c,path,options={},token=''){const headers={'apikey':c.key,'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;
+  const response=await fetch(c.url+path,{...options,headers,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw Error('Supabase HTTP '+response.status+'; kiểm tra quyền, kết nối hoặc phiên đăng nhập.');
+  const body=await response.text();return body?JSON.parse(body):null;}
+ function valid(x){return x&&Array.isArray(x.history)&&Array.isArray(x.primers)&&Array.isArray(x.feedback)&&x.history.every(r=>r&&typeof r.issue==='string'&&typeof r.requirement==='string')&&x.primers.every(r=>r&&typeof r.name==='string')&&x.feedback.every(r=>r&&typeof r.issue==='string'&&typeof r.requirement==='string');}
+ async function remote(){return (await req(session,'/rest/v1/shin_rerun_store?select=payload,revision&owner_id=eq.'+encodeURIComponent(session.uid),{},session.token))[0]||null;}
+ async function task(fn){if(busy)return;busy=true;controls();try{await fn();}catch(e){cs(e.message);}finally{busy=false;controls();}}
+ $('srCloudLogin').onclick=()=>task(async()=>{const c=config(),email=clean($('srCloudEmail').value),password=$('srCloudPass').value;$('srCloudPass').value='';
+  const x=await req(c,'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+  if(!x?.access_token||!x?.user?.id)throw Error('Không nhận được phiên đăng nhập.');
+  session={...c,token:x.access_token,uid:x.user.id,revision:undefined};cs('Đã đăng nhập. Chọn tải kho hoặc lưu kho riêng tư.');});
+ $('srCloudPull').onclick=()=>task(async()=>{const x=await remote();if(!x){session.revision=0;cs('Cloud chưa có dữ liệu. Có thể lưu kho hiện tại.');return;}
+  if(!valid(x.payload))throw Error('Dữ liệu cloud không hợp lệ.');
+  if(!confirm('Tải kho cloud sẽ thay thế kho local. Hãy sao lưu JSON trước nếu cần. Tiếp tục?'))return;
+  persist({...blank(),...x.payload});session.revision=x.revision;status();feedbackTable();run(false);cs('Đã tải kho riêng tư, phiên bản '+x.revision);});
+ $('srCloudPush').onclick=()=>task(async()=>{if(!valid(db))throw Error('Kho local không hợp lệ.');
+  if(!db.history.length&&!db.primers.length&&!db.feedback.length)throw Error('Không lưu kho trống.');
+  if(session.revision===undefined){const x=await remote();if(x){cs('Cloud đã có dữ liệu. Hãy tải kho trước, sau đó nhập dữ liệu cập nhật.');return;}session.revision=0;}
+  if(!confirm('Lưu toàn bộ kho học hiện tại (có thể gồm LID và ghi chú) vào dự án Supabase đã cấu hình? Chỉ tiếp tục nếu được phép.'))return;
+  const rev=session.revision, payload=JSON.parse(JSON.stringify(db)), headers={Prefer:'return=representation'};
+  let result;if(rev===0){result=await req(session,'/rest/v1/shin_rerun_store',{method:'POST',headers,body:JSON.stringify({owner_id:session.uid,payload,revision:1})},session.token);}
+  else{result=await req(session,'/rest/v1/shin_rerun_store?owner_id=eq.'+encodeURIComponent(session.uid)+'&revision=eq.'+encodeURIComponent(rev),{method:'PATCH',headers,body:JSON.stringify({payload,revision:rev+1,updated_at:new Date().toISOString()})},session.token);}
+  if(!Array.isArray(result)||result.length!==1)throw Error('Xung đột phiên bản: sao lưu local rồi tải kho mới nhất trước khi cập nhật.');
+  session.revision=result[0].revision;cs('Đã lưu kho riêng tư, phiên bản '+session.revision);});
+ $('srCloudLogout').onclick=()=>task(async()=>{const old=session;session=null;try{await req(old,'/auth/v1/logout',{method:'POST'},old.token);}finally{cs('Đã xóa phiên đăng nhập khỏi ứng dụng. Kho local vẫn còn; xóa dữ liệu website nếu dùng máy chung.');}});
+ controls();
  status(storeError);feedbackTable();run();
 }
 mount();if(!$('shinRerunAI'))document.addEventListener('DOMContentLoaded',mount,{once:true});
