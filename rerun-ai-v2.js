@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const KEY='shin_rerun_reviewed_v1', VERSION='2026.12.01-cloud-preview';
+const KEY='shin_rerun_reviewed_v1', VERSION='2026.12.01-login-gate';
 const $=id=>document.getElementById(id);
 const clean=v=>String(v??'').trim();
 const norm=v=>clean(v).normalize('NFC').toLowerCase().replace(/\s+/g,' ');
@@ -267,8 +267,22 @@ function mount(){
  $('srCloudKey').value='sb_publishable_OPVZrBGjwzmoDn5N2eBT2Q_acSCT0Ib';
  $('srCloudUrl').readOnly=true;$('srCloudKey').readOnly=true;
 
+ const gate=document.createElement('div');gate.id='shinLoginGate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-label','Đăng nhập Shin AI');
+ gate.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#eef4f7;display:grid;place-items:center;padding:20px;color:#18374d;font:16px system-ui,sans-serif;overflow:auto;';
+ const panel=document.createElement('form');panel.style.cssText='width:min(420px,100%);box-sizing:border-box;background:white;border:1px solid #cbdbe5;border-radius:16px;padding:32px;box-shadow:0 12px 40px #18374d18;display:grid;gap:14px;';
+ panel.innerHTML='<h1 style="margin:0;font-size:30px">SHIN AI</h1><p style="margin:0;color:#526b7c">Đăng nhập để mở không gian làm việc.</p>';
+ for(const id of ['srCloudEmail','srCloudPass']){const input=$(id);const label=input.closest('label');label.style.cssText='display:grid;gap:6px;font-weight:500;';input.required=true;input.style.cssText='width:100%;box-sizing:border-box;padding:12px;border:1px solid #b9cbd7;border-radius:8px;font:inherit;color:#18374d;background:white;';panel.append(label);}
+ const login=$('srCloudLogin');login.type='submit';login.style.cssText='background:#276d93;color:white;border:0;border-radius:8px;padding:12px;font:600 16px system-ui;cursor:pointer;';panel.append(login);
+ const gateStatus=document.createElement('p');gateStatus.setAttribute('role','status');gateStatus.style.cssText='margin:0;font-size:13px;color:#526b7c;';panel.append(gateStatus);gate.append(panel);document.body.append(gate);
+ const logout=document.createElement('button');logout.type='button';logout.textContent='Đăng xuất';logout.style.cssText='position:fixed;right:16px;top:12px;z-index:10000;padding:7px 12px;border:1px solid #b9cbd7;border-radius:8px;background:white;color:#18374d;cursor:pointer;display:none';document.body.append(logout);logout.onclick=()=>$('srCloudLogout').click();
+ let lockedNodes=new Map(),expiryTimer=null;
+ function lock(){gate.style.display='grid';logout.style.display='none';for(const el of document.body.children){if(el===gate||el===logout||['SCRIPT','STYLE','LINK'].includes(el.tagName))continue;if(!lockedNodes.has(el))lockedNodes.set(el,el.inert);el.inert=true;}document.body.style.overflow='hidden';$('srCloudEmail').focus();}
+ function unlock(){gate.style.display='none';logout.style.display='';for(const [el,old] of lockedNodes)el.inert=old;lockedNodes.clear();document.body.style.overflow=originalOverflow;}
+ const originalOverflow=document.body.style.overflow;
+ new MutationObserver(()=>{if(gate.style.display!=='none')for(const el of document.body.children){if(el===gate||el===logout||['SCRIPT','STYLE','LINK'].includes(el.tagName))continue;if(!lockedNodes.has(el)){lockedNodes.set(el,el.inert);el.inert=true;}}}).observe(document.body,{childList:true});
+ lock();
  let session=null, busy=false;
- const cs=m=>{$('srCloudStatus').textContent=m;};
+ const cs=m=>{$('srCloudStatus').textContent=m;gateStatus.textContent=m;};
  function controls(){for(const id of ['srCloudPull','srCloudPush','srCloudLogout'])$(id).disabled=busy||!session;$('srCloudLogin').disabled=busy||!!session;}
  function config(){const u=new URL(clean($('srCloudUrl').value)),k=clean($('srCloudKey').value);
   if(u.protocol!=='https:'||!(/^[a-z0-9]+\.supabase\.co$/i.test(u.hostname))||u.port||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Chỉ chấp nhận Project URL HTTPS chuẩn supabase.co.');
@@ -282,10 +296,10 @@ function mount(){
  function valid(x){return x&&Array.isArray(x.history)&&Array.isArray(x.primers)&&Array.isArray(x.feedback)&&x.history.every(r=>r&&typeof r.issue==='string'&&typeof r.requirement==='string')&&x.primers.every(r=>r&&typeof r.name==='string')&&x.feedback.every(r=>r&&typeof r.issue==='string'&&typeof r.requirement==='string');}
  async function remote(){return (await req(session,'/rest/v1/shin_rerun_store?select=payload,revision&owner_id=eq.'+encodeURIComponent(session.uid),{},session.token))[0]||null;}
  async function task(fn){if(busy)return;busy=true;controls();try{await fn();}catch(e){cs(e.message);}finally{busy=false;controls();}}
- $('srCloudLogin').onclick=()=>task(async()=>{const c=config(),email=clean($('srCloudEmail').value),password=$('srCloudPass').value;$('srCloudPass').value='';
+ panel.onsubmit=e=>{e.preventDefault();task(async()=>{const c=config(),email=clean($('srCloudEmail').value),password=$('srCloudPass').value;$('srCloudPass').value='';
   const x=await req(c,'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
   if(!x?.access_token||!x?.user?.id)throw Error('Không nhận được phiên đăng nhập.');
-  session={...c,token:x.access_token,uid:x.user.id,revision:undefined};cs('Đã đăng nhập. Chọn tải kho hoặc lưu kho riêng tư.');});
+  session={...c,token:x.access_token,uid:x.user.id,revision:undefined};clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>{session=null;controls();lock();cs('Phiên đã hết hạn. Vui lòng đăng nhập lại.');},Math.max(1000,(Number(x.expires_in)||3600)*1000-5000));cs('Đã đăng nhập. Chọn tải kho hoặc lưu kho riêng tư.');unlock();});};
  $('srCloudPull').onclick=()=>task(async()=>{const x=await remote();if(!x){session.revision=0;cs('Cloud chưa có dữ liệu. Có thể lưu kho hiện tại.');return;}
   if(!valid(x.payload))throw Error('Dữ liệu cloud không hợp lệ.');
   if(!confirm('Tải kho cloud sẽ thay thế kho local. Hãy sao lưu JSON trước nếu cần. Tiếp tục?'))return;
@@ -299,7 +313,7 @@ function mount(){
   else{result=await req(session,'/rest/v1/shin_rerun_store?owner_id=eq.'+encodeURIComponent(session.uid)+'&revision=eq.'+encodeURIComponent(rev),{method:'PATCH',headers,body:JSON.stringify({payload,revision:rev+1,updated_at:new Date().toISOString()})},session.token);}
   if(!Array.isArray(result)||result.length!==1)throw Error('Xung đột phiên bản: sao lưu local rồi tải kho mới nhất trước khi cập nhật.');
   session.revision=result[0].revision;cs('Đã lưu kho riêng tư, phiên bản '+session.revision);});
- $('srCloudLogout').onclick=()=>task(async()=>{const old=session;session=null;try{await req(old,'/auth/v1/logout',{method:'POST'},old.token);}finally{cs('Đã xóa phiên đăng nhập khỏi ứng dụng. Kho local vẫn còn; xóa dữ liệu website nếu dùng máy chung.');}});
+ $('srCloudLogout').onclick=()=>task(async()=>{const old=session;session=null;clearTimeout(expiryTimer);lock();try{await req(old,'/auth/v1/logout',{method:'POST'},old.token);}finally{cs('Đã xóa phiên đăng nhập khỏi ứng dụng. Kho local vẫn còn; xóa dữ liệu website nếu dùng máy chung.');}});
  controls();
  status(storeError);feedbackTable();run();
 }
