@@ -204,7 +204,7 @@ button.agent-nav-toggle{appearance:none;display:inline-flex;align-items:center;j
 .agent-feature-nav.is-collapsed .agent-feature-nav-inner{display:none!important}
 @media(max-width:650px){.agent-feature-nav-inner{grid-template-columns:repeat(2,minmax(0,1fr))!important}.agent-feature-tab.nav-feature-card{min-height:42px!important;max-height:45px!important;padding:8px!important}.nav-card-heading{font-size:11px!important}}
 </style>
-</head><body data-view="pipeline">
+<style id="shin-auth-startup">body:not(:has(#shinLoginGate)) > :not(script):not(style):not(link){visibility:hidden!important}body:not(:has(#shinLoginGate))::before{content:"SHIN AI · Đang khởi tạo đăng nhập. Nếu không hiện, hãy tải lại trang.";position:fixed;inset:0;display:grid;place-items:center;background:#eef4f7;color:#18374d;font:16px system-ui;z-index:2147483647;text-align:center;padding:24px}</style></head><body data-view="pipeline">
 <header class="app-heading"><div class="app-heading-content"><div class="app-heading-kicker"><span class="app-heading-kicker-dot"></span> SHINOSUKE <span class="app-heading-version">v1.5.66</span></div><h1>Shinosuke v1.5.66 <span class="hero-dot" aria-hidden="true">●</span></h1><p>Pipeline review <span aria-hidden="true">·</span> Version comparison <span aria-hidden="true">·</span> AB1 management</p></div><div class="shin-hero-figure" aria-hidden="true"><div class="shin-sun"></div><div class="shin-hero-avatar"><svg viewBox="0 0 110 72" role="img" aria-label="Shinnosuke">
    <g class="net"><path d="M45 37 L61 24 L73 16" fill="none" stroke="#563e2b" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="78" cy="13" rx="12" ry="15" fill="none" stroke="#8e6a3e" stroke-width="2.4"/><path d="M70 3 Q78 12 86 23 M86 3 Q78 12 70 23 M66 13 H90" fill="none" stroke="#d7bf8d" stroke-width="1"/></g>
    <path d="M36 40 Q27 43 24 51" fill="none" stroke="#f0bd91" stroke-width="5" stroke-linecap="round"/><path d="M43 39 Q54 35 63 29" fill="none" stroke="#f0bd91" stroke-width="5" stroke-linecap="round"/>
@@ -4432,4 +4432,4 @@ if(document.readyState==='complete')setTimeout(init,1500);else window.addEventLi
 </style>
 
 
-<script src="./rerun-ai-v2.js?v=20261128-r3"></script>
+<script src="./rerun-ai-v2.js?v=20261201-login-gate-2"></script>
