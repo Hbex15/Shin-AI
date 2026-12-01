@@ -263,6 +263,10 @@ function mount(){
  const cloud=document.createElement('details');cloud.open=true;
  cloud.innerHTML='<summary>Kho dữ liệu riêng tư · Supabase</summary><p class="sr-muted">Chỉ sử dụng dự án Supabase đã được công ty cho phép. Kho local không tự tải lên. Không nhập service_role hoặc secret key.</p><div class="sr-grid"><label>Project URL<input id="srCloudUrl" type="url" placeholder="https://...supabase.co"></label><label>Publishable / anon key<input id="srCloudKey" type="text"></label><label>Email<input id="srCloudEmail" type="email" autocomplete="username"></label><label>Mật khẩu<input id="srCloudPass" type="password" autocomplete="current-password"></label></div><div class="sr-actions"><button id="srCloudLogin" type="button">Đăng nhập</button><button id="srCloudPull" type="button" disabled>Tải kho riêng tư</button><button id="srCloudPush" type="button" disabled>Lưu kho lên cloud</button><button id="srCloudLogout" type="button" disabled>Đăng xuất</button></div><p id="srCloudStatus" role="status">Chưa kết nối. Dữ liệu vẫn ở trình duyệt.</p>';
  card.querySelector('h2').after(cloud);
+ $('srCloudUrl').value='https://dvqafnpyprcfulmftiwb.supabase.co';
+ $('srCloudKey').value='sb_publishable_OPVZrBGjwzmoDn5N2eBT2Q_acSCT0Ib';
+ $('srCloudUrl').readOnly=true;$('srCloudKey').readOnly=true;
+
  let session=null, busy=false;
  const cs=m=>{$('srCloudStatus').textContent=m;};
  function controls(){for(const id of ['srCloudPull','srCloudPush','srCloudLogout'])$(id).disabled=busy||!session;$('srCloudLogin').disabled=busy||!!session;}
