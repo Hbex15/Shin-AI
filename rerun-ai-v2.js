@@ -319,5 +319,3 @@ function mount(){
 }
 mount();if(!$('shinRerunAI'))document.addEventListener('DOMContentLoaded',mount,{once:true});
 })();
-/* Independent EMPOP module loader */
-(()=>{if(document.querySelector('script[data-shin-empop]'))return;const s=document.createElement('script');s.dataset.shinEmpop='1';s.src='./empop-auto-check.js?v=20261201-1';document.head.append(s);})();
