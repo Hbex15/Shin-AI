@@ -76,6 +76,37 @@ body.shin-xmas #shin-xmas-tree{display:block;right:12px;bottom:12px;width:clamp(
  tree.innerHTML='<defs><linearGradient id="shinFir"><stop stop-color="#0b4939"/><stop offset=".55" stop-color="#287853"/><stop offset="1" stop-color="#0b4939"/></linearGradient></defs><ellipse cx="60" cy="157" rx="53" ry="8" fill="#dce9f6"/><path d="M54 126H66V153H54Z" fill="#755038"/><path d="M60 17L34 66H45L22 100H38L8 143Q60 153 112 143L82 100H98L75 66H86Z" fill="url(#shinFir)"/><path d="M35 66Q60 77 85 66M23 100Q60 113 97 100M12 135Q60 148 108 135" fill="none" stroke="#e4bb72" stroke-width="2"/><path class="bulb" d="M60 1L64 12L76 12L66 19L70 31L60 24L50 31L54 19L44 12L56 12Z" fill="#ffd86b" stroke="#fff2b8"/>'+[[60,43],[43,65],[74,64],[55,78],[33,94],[81,93],[66,107],[23,127],[47,130],[91,128],[75,139]].map(([x,y],i)=>'<circle class="bulb" cx="'+x+'" cy="'+y+'" r="3.1" fill="'+['#ffe69b','#ff8a86','#c9eaff'][i%3]+'" style="animation-delay:-'+i*.43+'s"/>').join('')+'<g stroke="#f9d482" stroke-width="2"><rect x="12" y="139" width="24" height="19" rx="2" fill="#b42d3a"/><path d="M24 139V158M12 146H36"/><rect x="82" y="143" width="23" height="16" rx="2" fill="#315b9d"/><path d="M93 143V159M82 150H105"/></g>';
  document.body.append(tree);
 
+ // Approved raster artwork; keep the existing theme intact until the asset is available.
+ const artStyle=document.createElement('style');
+ artStyle.textContent=`
+ body.shin-xmas.shin-xmas-original #shin-xmas-scene{background-color:#0c173c!important;background-image:var(--shin-approved-banner),linear-gradient(90deg,#0b1639,#101d49)!important;background-size:66% 100%,100% 100%!important;background-position:right 5% center,center!important;background-repeat:no-repeat!important}
+ body.shin-xmas.shin-xmas-original #shin-xmas-scene>svg,body.shin-xmas.shin-xmas-original #shin-xmas-scene .xmas-light{display:none!important}
+ body.shin-xmas.shin-xmas-original #shin-xmas-tree{width:clamp(100px,10vw,190px);right:0;bottom:0;aspect-ratio:284/366;filter:none}
+ #shin-xmas-tree .approved-tree{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+ #shin-xmas-tree .approved-light{position:absolute;width:3%;aspect-ratio:1;border-radius:50%;background:#fff8c8;box-shadow:0 0 7px 3px #ffcf58;animation:shinTwinkle 2.8s ease-in-out infinite alternate;opacity:.3}
+ @media(max-width:700px){body.shin-xmas.shin-xmas-original #shin-xmas-tree{width:76px}body.shin-xmas.shin-xmas-original #shin-xmas-scene{background-size:80% 100%,100% 100%!important}}
+ @media(prefers-reduced-motion:reduce){#shin-xmas-tree .approved-light{animation:none!important;opacity:0}}
+ `;
+ document.head.append(artStyle);
+ const artScript=document.createElement('script');
+ artScript.src=new URL('./christmas-art.js',document.baseURI).href;
+ artScript.onload=()=>{
+   const art=window.SHIN_XMAS_ART;
+   if(!art?.banner||!art?.tree)return;
+   const headerImage=new Image(),treeImage=new Image();
+   headerImage.src=art.banner;treeImage.src=art.tree;
+   Promise.all([headerImage.decode(),treeImage.decode()]).then(()=>{
+     scene.style.setProperty('--shin-approved-banner','url("'+art.banner+'")');
+     const wrap=document.createElement('div');wrap.id='shin-xmas-tree';wrap.setAttribute('aria-hidden','true');
+     treeImage.className='approved-tree';treeImage.alt='';wrap.append(treeImage);
+     [[64,8],[60,24],[53,33],[70,36],[45,47],[78,51],[58,55],[36,65],[68,70],[88,72],[55,79]].forEach(([x,y],i)=>{const l=document.createElement('i');l.className='approved-light';l.style.cssText='left:'+x+'%;top:'+y+'%;animation-delay:-'+(i*.61)+'s';wrap.append(l)});
+     tree.replaceWith(wrap);document.body.classList.add('shin-xmas-original');
+   }).catch(()=>{});
+ };
+ artScript.onerror=()=>{};
+ document.head.append(artScript);
+
+
  const content=h.querySelector('.app-heading-content');const kicker=h.querySelector('.app-heading-kicker');
  const titleNode=Array.from(kicker?.childNodes||[]).find(n=>n.nodeType===3&&/SHINOSUKE/i.test(n.nodeValue||''));
  const original=titleNode?.nodeValue;const subtitle=document.createElement('span');subtitle.id='shin-xmas-subtitle';subtitle.textContent='mtDNA Sanger QC & Analysis';content?.append(subtitle);
