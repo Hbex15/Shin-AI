@@ -79,4 +79,4 @@ mount();if(!$('workspaceEmpop'))document.addEventListener('DOMContentLoaded',mou
 })();
 
 /* Load optional seasonal UI without changing EMPOP logic. */
-(()=>{const s=document.createElement('script');s.src=new URL('christmas-theme.js',document.currentScript?.src||location.href).href;s.async=true;document.head.append(s);})();
+(()=>{const s=document.createElement('script');s.src=new URL('christmas-theme.js?v=20261201-2',document.currentScript?.src||location.href).href;s.async=true;document.head.append(s);})();
