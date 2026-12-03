@@ -1515,6 +1515,16 @@ function renderGrid(){const name=sel.options[sel.selectedIndex]?.textContent||''
 // The first column of each placement is located by sequence anchors; gaps/basecalls are NEVER re-aligned.
 let spfPlacementContigs=new Map();
 function parseSavedPlacements(buf){
+ if(window.ShinSPFBatch)try{
+  const p=window.ShinSPFBatch.parse(buf),alpha='-ACMGRSVTWYHKDBN',found=new Map();
+  const seq=(at,len)=>{if(!len||at+len>p.x.length)throw Error('Invalid SPF placement sequence');return Array.from(p.x.subarray(at,at+len),v=>alpha[v&15]).join('');};
+  const str=(at)=>{const off=p.u32(at),len=p.u32(at+4);if(!len||off+len>p.x.length)throw Error('Invalid SPF read name');const a=p.x.subarray(off,off+len),end=a.indexOf(0);return new TextDecoder('windows-1252').decode(end<0?a:a.subarray(0,end));};
+  for(const c of p.contigs){
+   const entries=c.memberIds.map(id=>{const placement=p.placements.map.get(id),target=p.raw.map.get(p.u32(placement+79));const tag=String.fromCharCode(...p.x.subarray(target+6,target+10));return {name:tag==='cCrm'?str(target+44):str(placement+205),ref:tag==='cBAS'||tag==='BASE',gapped:seq(p.u32(placement+71),p.u32(placement+75))};});
+   if(entries.some(e=>e.ref))found.set(c.name,{entries,gapped:seq(c.cp,c.len)});
+  }
+  return found;
+ }catch(e){console.warn('SPF registry placement fallback',e);}
  const x=new Uint8Array(buf),dv=new DataView(buf),n=x.length,alpha='-ACMGRSVTWYHKDBN';
  const u16=p=>dv.getUint16(p,false),u32=p=>dv.getUint32(p,false);
  const record=p=>p>=0&&p+8<n&&x[p]>=0x80&&x[p]<=0xcf&&[0x30,0x31,0x32].includes(x[p+1])&&x[p+2]===0&&x[p+3]===0&&x[p+4]===0&&x[p+5]===1;
@@ -2742,10 +2752,10 @@ function u32(p){if(p&lt;0||p+4&gt;bytes.length)throw Error(&#x27;Offset vượt 
 function u16(p){if(p&lt;0||p+2&gt;bytes.length)throw Error(&#x27;Offset vượt giới hạn&#x27;);return view.getUint16(p,false)}
 function stringAt(h){let p=u32(h+44),n=u32(h+48);if(!p||n&lt;2||n&gt;2048||p+n&gt;bytes.length)return null;let v=bytes.subarray(p,p+n);let end=v.indexOf(0);if(end&gt;=0)v=v.subarray(0,end);return new TextDecoder(&#x27;windows-1252&#x27;).decode(v)}
 function getSignature(p){return p&gt;=0&amp;&amp;p+4&lt;=bytes.length?String.fromCharCode(...bytes.subarray(p,p+4)):&#x27;INVALID&#x27;}
-function parseRecords(){let result=[];
+function parseRecords(){let result=[];let live=null;try{if(window.ShinSPFBatch)live=new Set(window.ShinSPFBatch.parse(bytes).raw.entries.map(e=&gt;e.offset));}catch(e){}
  for(let i=0;i&lt;bytes.length-320;i++){
   if((bytes[i]!==0xc0&amp;&amp;bytes[i]!==0xc2)|| (bytes[i+1]!==0x31&amp;&amp;bytes[i+1]!==0x32) || bytes[i+2]!==0||bytes[i+3]!==0||bytes[i+4]!==0||bytes[i+5]!==1||bytes[i+6]!==0x63||bytes[i+7]!==0x43||bytes[i+8]!==0x72||bytes[i+9]!==0x6d)continue;
-  try {let name=stringAt(i);if(!name)continue;let tab=[];for(let j=0;j&lt;8;j++)tab.push({at:u32(i+259+8*j),length:u32(i+263+8*j)});
+  try {if(live&amp;&amp;!live.has(i))continue;let name=stringAt(i);if(!name)continue;let tab=[];for(let j=0;j&lt;8;j++)tab.push({at:u32(i+259+8*j),length:u32(i+263+8*j)});
    if(!tab[0].at||tab[0].at+tab[0].length&gt;bytes.length||tab[0].length&gt;1000000||!tab[0].length)continue;
    if(![3,4,5,6,7].every(j=&gt;tab[j].at&gt;0&amp;&amp;tab[j].at+4&lt;=bytes.length))continue;
    if(![&#x27;DnFx&#x27;,&#x27;NONE&#x27;].includes(getSignature(tab[3].at)))continue;
@@ -2843,6 +2853,10 @@ let contigs=[];
 const escape=s=&gt;String(s).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]));
 const alpha=&#x27;-ACMGRSVTWYHKDBN&#x27;;
 function parseSpf(buf){
+ if(window.ShinSPFBatch)try{
+  const active=window.ShinSPFBatch.parse(buf),alpha=&#x27;-ACMGRSVTWYHKDBN&#x27;;
+  return active.contigs.map(c=&gt;{let gapped=&#x27;&#x27;;for(let j=c.cp;j&lt;c.cp+c.len;j++)gapped+=alpha[active.x[j]&amp;15];return {...c,gapped,consensus:gapped.replace(/-/g,&#x27;&#x27;)};});
+ }catch(e){console.warn(&#x27;SPF registry contig fallback&#x27;,e);}
  const x=new Uint8Array(buf),dv=new DataView(buf),size=x.length;
  const u16=p=&gt;{if(p&lt;0||p+2&gt;size)throw Error(&#x27;Offset 16-bit không hợp lệ&#x27;);return dv.getUint16(p,false)};
  const u32=p=&gt;{if(p&lt;0||p+4&gt;size)throw Error(&#x27;Offset 32-bit không hợp lệ&#x27;);return dv.getUint32(p,false)};
@@ -3006,6 +3020,16 @@ function renderGrid(){const name=sel.options[sel.selectedIndex]?.textContent||&#
 // The first column of each placement is located by sequence anchors; gaps/basecalls are NEVER re-aligned.
 let spfPlacementContigs=new Map();
 function parseSavedPlacements(buf){
+ if(window.ShinSPFBatch)try{
+  const p=window.ShinSPFBatch.parse(buf),alpha=&#x27;-ACMGRSVTWYHKDBN&#x27;,found=new Map();
+  const seq=(at,len)=&gt;{if(!len||at+len&gt;p.x.length)throw Error(&#x27;Invalid SPF placement sequence&#x27;);return Array.from(p.x.subarray(at,at+len),v=&gt;alpha[v&amp;15]).join(&#x27;&#x27;);};
+  const str=(at)=&gt;{const off=p.u32(at),len=p.u32(at+4);if(!len||off+len&gt;p.x.length)throw Error(&#x27;Invalid SPF read name&#x27;);const a=p.x.subarray(off,off+len),end=a.indexOf(0);return new TextDecoder(&#x27;windows-1252&#x27;).decode(end&lt;0?a:a.subarray(0,end));};
+  for(const c of p.contigs){
+   const entries=c.memberIds.map(id=&gt;{const placement=p.placements.map.get(id),target=p.raw.map.get(p.u32(placement+79));const tag=String.fromCharCode(...p.x.subarray(target+6,target+10));return {name:tag===&#x27;cCrm&#x27;?str(target+44):str(placement+205),ref:tag===&#x27;cBAS&#x27;||tag===&#x27;BASE&#x27;,gapped:seq(p.u32(placement+71),p.u32(placement+75))};});
+   if(entries.some(e=&gt;e.ref))found.set(c.name,{entries,gapped:seq(c.cp,c.len)});
+  }
+  return found;
+ }catch(e){console.warn(&#x27;SPF registry placement fallback&#x27;,e);}
  const x=new Uint8Array(buf),dv=new DataView(buf),n=x.length,alpha=&#x27;-ACMGRSVTWYHKDBN&#x27;;
  const u16=p=&gt;dv.getUint16(p,false),u32=p=&gt;dv.getUint32(p,false);
  const record=p=&gt;p&gt;=0&amp;&amp;p+8&lt;n&amp;&amp;x[p]&gt;=0x80&amp;&amp;x[p]&lt;=0xcf&amp;&amp;[0x30,0x31,0x32].includes(x[p+1])&amp;&amp;x[p+2]===0&amp;&amp;x[p+3]===0&amp;&amp;x[p+4]===0&amp;&amp;x[p+5]===1;
