@@ -1396,16 +1396,21 @@ fileInput.addEventListener('change',async()=>{const f=fileInput.files?.[0];if(!f
  const natural=(a,b)=>a.text.localeCompare(b.text,'vi',{numeric:true,sensitivity:'base'});
  const choices=()=>Array.from(sel.options).filter(o=>o.value!==''&&o.textContent!== 'Chọn SPF trước').map(o=>({value:o.value,text:o.textContent.trim()})).sort(natural);
  let visible=[];
+ let replaceOnFocus=false;
+ const match=(o,q)=>/^\d+$/.test(q)?(o.text.match(/(?:^|_)[a-z]{1,4}(\d+)(?!\d)/i)?.[1]||'').includes(q):o.text.toLocaleLowerCase().includes(q);
+ const exact=(o,q)=>/^\d+$/.test(q)?(o.text.match(/(?:^|_)[a-z]{1,4}(\d+)(?!\d)/i)?.[1]||'')===q:o.text.toLocaleLowerCase()===q;
  function sync(){input.disabled=sel.disabled||!choices().length;const o=sel.selectedOptions[0];if(document.activeElement!==input)input.value=o&&!input.disabled?o.textContent.trim():'';}
  function hide(){list.hidden=true;input.setAttribute('aria-expanded','false');}
- function render(){const q=input.value.trim().toLocaleLowerCase();visible=choices().filter(o=>o.text.toLocaleLowerCase().includes(q)).slice(0,150);list.replaceChildren();
+ function render(){const q=input.value.trim().toLocaleLowerCase();visible=choices().filter(o=>match(o,q)).sort((a,b)=>Number(exact(b,q))-Number(exact(a,q))||natural(a,b)).slice(0,150);list.replaceChildren();
    if(!visible.length){const msg=document.createElement('div');msg.className='cv-search-empty';msg.textContent='Không tìm thấy LID / contig';list.append(msg)}
    for(const o of visible){const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.textContent=o.text;b.dataset.value=o.value;b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>choose(o));list.append(b)}
    list.hidden=false;input.setAttribute('aria-expanded','true');}
- function choose(o){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));input.value=o.text;hide();}
- input.addEventListener('focus',()=>{if(!input.disabled){input.select();render()}});
- input.addEventListener('input',render);
- input.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();input.blur()}if(e.key==='Enter'&&!list.hidden&&visible.length){e.preventDefault();choose(visible[0])}});
+ function choose(o){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));input.value=o.text;hide();if(document.activeElement===input)input.select();}
+ input.addEventListener('focus',()=>{if(!input.disabled){replaceOnFocus=true;input.select();render()}});
+ input.addEventListener('mouseup',e=>{if(replaceOnFocus){e.preventDefault();input.select();replaceOnFocus=false}});
+ input.addEventListener('blur',()=>{replaceOnFocus=false;const o=sel.selectedOptions[0];input.value=o&&!input.disabled?o.textContent.trim():'';hide()});
+ input.addEventListener('input',()=>{replaceOnFocus=false;render()});
+ input.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();input.blur()}if(e.key==='Enter'&&!list.hidden&&visible.length){e.preventDefault();const q=input.value.trim().toLocaleLowerCase();const hits=visible.filter(o=>exact(o,q));if(hits.length===1)choose(hits[0]);else if(visible.length===1)choose(visible[0]);else if(/^\d+$/.test(q)){input.setAttribute('aria-expanded','true')}else choose(visible[0])}});
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cvSearchPicker'))hide()});
  sel.addEventListener('change',sync);
  new MutationObserver(()=>{sync();if(!list.hidden)render()}).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
