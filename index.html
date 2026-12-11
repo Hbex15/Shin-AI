@@ -2960,7 +2960,8 @@ const comp={&#x27;A&#x27;:&#x27;T&#x27;,&#x27;C&#x27;:&#x27;G&#x27;,&#x27;G&#x27
 const rev=s=&gt;Array.from(s).reverse().map(c=&gt;comp[c]||&#x27;N&#x27;).join(&#x27;&#x27;);
 function getMembers(){return Array.from($(&#x27;cvMembers&#x27;).querySelectorAll(&#x27;code&#x27;)).map(x=&gt;x.textContent.replace(/^(Read|Reference):\s*/i,&#x27;&#x27;))}
 function findSample(s){return (String(s).match(/LN[_-]\d\d[_-][A-Z]{1,4}\d+/i)||[])[0]?.toUpperCase()||&#x27;&#x27;}
-function shortPrimer(name){const raw=String(name||&#x27;&#x27;).trim();const u=raw.toUpperCase();const explicit=u.match(/(?:^|[^A-Z0-9])(HV[123])[-_ ]?(\d+[FR]|[FR])(?=$|[^A-Z0-9])/);if(explicit){const h=explicit[1],p=explicit[2];if(h===&#x27;HV1&#x27;&amp;&amp;p===&#x27;F&#x27;)return &#x27;HV1-15930F&#x27;;if(h===&#x27;HV1&#x27;&amp;&amp;p===&#x27;R&#x27;)return &#x27;HV1-16431R&#x27;;if(h===&#x27;HV2&#x27;&amp;&amp;p===&#x27;F&#x27;)return &#x27;HV2-6F&#x27;;return h+(p.length===1?&#x27;&#x27;:&#x27;-&#x27;)+p;}const m=u.match(/(?:^|[^A-Z0-9])(\d+[FR])(?=$|[^A-Z0-9])/);if(m){const p=m[1];return ({&#x27;15930F&#x27;:&#x27;HV1-15930F&#x27;,&#x27;16431R&#x27;:&#x27;HV1-16431R&#x27;,&#x27;6F&#x27;:&#x27;HV2-6F&#x27;,&#x27;2F&#x27;:&#x27;HV2-6F&#x27;,&#x27;3R&#x27;:&#x27;HV3R&#x27;,&#x27;1F&#x27;:&#x27;HV1-15930F&#x27;,&#x27;1R&#x27;:&#x27;HV1-16431R&#x27;})[p]||p;}return raw||&#x27;Chưa rõ mồi&#x27;;}
+window.__shinContigReadLabel=function(name){const raw=String(name||&#x27;&#x27;).trim();const u=raw.toUpperCase();const explicit=u.match(/(?:^|[^A-Z0-9])(HV[123])[-_ ]?(\d+[FR]|[FR])(?=$|[^A-Z0-9])/);if(explicit){const h=explicit[1],p=explicit[2];if(h===&#x27;HV1&#x27;&amp;&amp;p===&#x27;F&#x27;)return &#x27;HV1-15930F&#x27;;if(h===&#x27;HV1&#x27;&amp;&amp;p===&#x27;R&#x27;)return &#x27;HV1-16431R&#x27;;if(h===&#x27;HV2&#x27;&amp;&amp;p===&#x27;F&#x27;)return &#x27;HV2-6F&#x27;;return h+(p.length===1?&#x27;&#x27;:&#x27;-&#x27;)+p;}const m=u.match(/(?:^|[^A-Z0-9])(\d+[FR])(?=$|[^A-Z0-9])/);if(m){const p=m[1];return ({&#x27;15930F&#x27;:&#x27;HV1-15930F&#x27;,&#x27;16431R&#x27;:&#x27;HV1-16431R&#x27;,&#x27;6F&#x27;:&#x27;HV2-6F&#x27;,&#x27;2F&#x27;:&#x27;HV2-6F&#x27;,&#x27;3R&#x27;:&#x27;HV3R&#x27;,&#x27;1F&#x27;:&#x27;HV1-15930F&#x27;,&#x27;1R&#x27;:&#x27;HV1-16431R&#x27;})[p]||p;}return raw||&#x27;Chưa rõ mồi&#x27;;};
+function shortPrimer(name){return window.__shinContigReadLabel(name)}
 function chooseRead(name,at){selectedRead=name;const id=findSample(name);const opt=Array.from(lidSelect.options).find(o=&gt;o.value.toUpperCase()===id);if(opt&amp;&amp;lidSelect.value!==opt.value){lidSelect.value=opt.value;lidSelect.dispatchEvent(new Event(&#x27;change&#x27;))}
  const ro=Array.from(readSelect.options).find(o=&gt;o.textContent.includes(name));if(ro){readSelect.value=ro.value;readSelect.dispatchEvent(new Event(&#x27;change&#x27;))}if(at!==undefined){const st=$(&#x27;spfDirectStart&#x27;);if(st){st.value=String(Math.max(1,at-20));st.dispatchEvent(new Event(&#x27;change&#x27;))}}
  moveTrace();renderGrid()}
@@ -3293,7 +3294,7 @@ const obs=new MutationObserver(()=&gt;{const name=sel.options[sel.selectedIndex]
   const cc=state.alignment;window.__shinPeakDiagnostics=[];
   for(const row of cc){
    const data=typeof window.__shinTraceForName===&#x27;function&#x27;?window.__shinTraceForName(row.name):null;
-   const label=shortPrimer(row.name);
+   const label=window.__shinContigReadLabel(row.name);
    if(!data?.peaks?.length||!data.traces?.length||row.error){out+=`&lt;div class=&quot;caw-peak-row&quot;&gt;&lt;div class=&quot;caw-peak-name&quot;&gt;${safeText(label)}&lt;/div&gt;&lt;div class=&quot;caw-empty-trace&quot;&gt;${safeText(row.error||&#x27;Không có peak position hợp lệ&#x27;)}&lt;/div&gt;&lt;/div&gt;`;continue}
    const reverse=row.orientation===&#x27;-&#x27;,n=data.peaks.length,nscan=data.traces[0].length;
    const anchors=[];
@@ -3374,7 +3375,7 @@ const obs=new MutationObserver(()=&gt;{const name=sel.options[sel.selectedIndex]
      const ratio=main.value&gt;0?secondary.value/main.value*100:null;
      const posLabel=c.coord?.label||String(c.p);
      if(count&lt;ratioMax){
-      details+=`&lt;tr&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText(posLabel)}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText((row.name.match(/HV1[-_]?(?:15930F|16431R)|HV2[-_]?6F|HV3R/i)||[])[0]||row.name)}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${main.base} · ${main.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${secondary.base} · ${secondary.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px;font-weight:700&quot;&gt;${ratio===null?&#x27;—&#x27;:ratio.toFixed(1)+&#x27;%&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
+      details+=`&lt;tr&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText(posLabel)}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText(window.__shinContigReadLabel(row.name))}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${main.base} · ${main.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${secondary.base} · ${secondary.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px;font-weight:700&quot;&gt;${ratio===null?&#x27;—&#x27;:ratio.toFixed(1)+&#x27;%&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
      }
      count++;
     }
