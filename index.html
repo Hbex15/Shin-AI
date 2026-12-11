@@ -204,7 +204,24 @@ button.agent-nav-toggle{appearance:none;display:inline-flex;align-items:center;j
 .agent-feature-nav.is-collapsed .agent-feature-nav-inner{display:none!important}
 @media(max-width:650px){.agent-feature-nav-inner{grid-template-columns:repeat(2,minmax(0,1fr))!important}.agent-feature-tab.nav-feature-card{min-height:42px!important;max-height:45px!important;padding:8px!important}.nav-card-heading{font-size:11px!important}}
 </style>
-<style id="shin-auth-startup">body:not(:has(#shinLoginGate)) > :not(script):not(style):not(link){visibility:hidden!important}body:not(:has(#shinLoginGate))::before{content:"SHIN AI · Đang khởi tạo đăng nhập. Nếu không hiện, hãy tải lại trang.";position:fixed;inset:0;display:grid;place-items:center;background:#eef4f7;color:#18374d;font:16px system-ui;z-index:2147483647;text-align:center;padding:24px}</style></head><body data-view="pipeline">
+<style id="shin-auth-startup">body:not(:has(#shinLoginGate)) > :not(script):not(style):not(link){visibility:hidden!important}body:not(:has(#shinLoginGate))::before{content:"SHIN AI · Đang khởi tạo đăng nhập. Nếu không hiện, hãy tải lại trang.";position:fixed;inset:0;display:grid;place-items:center;background:#eef4f7;color:#18374d;font:16px system-ui;z-index:2147483647;text-align:center;padding:24px}</style><style id="shin-spf-layout-polish">
+#cvAssemblyWorkspace{--hv1:#386fba;--hv2:#18806e;--hv3:#815db2;--read-gutter:160px;padding:12px 8px}
+#cvAssemblyWorkspace .caw-toolbar,#cawPeakContig .caw-peaks-header{gap:7px 10px;padding:8px 10px;align-items:center}
+#cvAssemblyWorkspace .caw-toolbar>strong{font-size:15px}
+#cvAssemblyWorkspace .caw-toolbar label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#cvAssemblyWorkspace #cawPos{width:84px}
+#cvAssemblyWorkspace .caw-assembly{margin-top:6px;border:1px solid #b9cde0;border-radius:8px}
+#cvAssemblyWorkspace .caw-line{grid-template-columns:var(--read-gutter) minmax(0,1fr)}
+#cvAssemblyWorkspace .caw-side,#cawPeakContig .caw-peak-name{width:var(--read-gutter);min-width:var(--read-gutter);border-left:3px solid transparent}
+#cvAssemblyWorkspace [data-hv="HV1"]{border-left-color:var(--hv1)}
+#cvAssemblyWorkspace [data-hv="HV2"]{border-left-color:var(--hv2)}
+#cvAssemblyWorkspace [data-hv="HV3"]{border-left-color:var(--hv3)}
+#cawPeakContig{margin:8px 0;border-color:#b9cde0}
+#shinSelectedPeakRatio{border:0!important;border-bottom:1px solid #d4e1ed!important;border-radius:0!important;margin:0!important;padding:6px 10px!important;max-height:145px!important}
+#shinSelectedPeakRatio table{font-variant-numeric:tabular-nums}
+#shinSelectedPeakRatio thead th{position:sticky;top:0;background:#eef5fc}
+@media(max-width:720px){#cvAssemblyWorkspace{--read-gutter:125px}#cvAssemblyWorkspace .caw-toolbar-spacer{display:none}}
+</style></head><body data-view="pipeline">
 <header class="app-heading"><div class="app-heading-content"><div class="app-heading-kicker"><span class="app-heading-kicker-dot"></span> SHINOSUKE <span class="app-heading-version">v1.5.66</span></div><h1>Shinosuke v1.5.66 <span class="hero-dot" aria-hidden="true">●</span></h1><p>Pipeline review <span aria-hidden="true">·</span> Version comparison <span aria-hidden="true">·</span> AB1 management</p></div><div class="shin-hero-figure" aria-hidden="true"><div class="shin-sun"></div><div class="shin-hero-avatar"><svg viewBox="0 0 110 72" role="img" aria-label="Shinnosuke">
    <g class="net"><path d="M45 37 L61 24 L73 16" fill="none" stroke="#563e2b" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="78" cy="13" rx="12" ry="15" fill="none" stroke="#8e6a3e" stroke-width="2.4"/><path d="M70 3 Q78 12 86 23 M86 3 Q78 12 70 23 M66 13 H90" fill="none" stroke="#d7bf8d" stroke-width="1"/></g>
    <path d="M36 40 Q27 43 24 51" fill="none" stroke="#f0bd91" stroke-width="5" stroke-linecap="round"/><path d="M43 39 Q54 35 63 29" fill="none" stroke="#f0bd91" stroke-width="5" stroke-linecap="round"/>
@@ -1455,7 +1472,9 @@ const rev=s=>Array.from(s).reverse().map(c=>comp[c]||'N').join('');
 function getMembers(){return Array.from($('cvMembers').querySelectorAll('code')).map(x=>x.textContent.replace(/^(Read|Reference):\s*/i,''))}
 function findSample(s){return (String(s).match(/LN[_-]\d\d[_-][A-Z]{1,4}\d+/i)||[])[0]?.toUpperCase()||''}
 window.__shinContigReadLabel=function(name,rows=[]){const raw=String(name||'').trim();const u=raw.toUpperCase();const explicit=u.match(/(?:^|[^A-Z0-9])(HV[123])[-_ .]*(\d+[-_ ]?[FR]|[FR])(?=$|[^A-Z0-9])/);if(explicit){const h=explicit[1],p=explicit[2].replace(/[-_ ]/g,'');if(h==='HV1'&&p==='F')return 'HV1-15930F';if(h==='HV1'&&p==='R')return 'HV1-16431R';if(h==='HV2'&&p==='F')return 'HV2-6F';return h+(p.length===1?'':'-')+p;}const m=u.match(/(?:^|[^A-Z0-9])(\d+[-_ ]?[FR])(?=$|[^A-Z0-9])/);if(m){const p=m[1].replace(/[-_ ]/g,'');return ({'15930F':'HV1-15930F','16431R':'HV1-16431R','6F':'HV2-6F','2F':'HV2-6F','3R':'HV3R','1F':'HV1-15930F','1R':'HV1-16431R'})[p]||p;}const i=rows.findIndex(row=>row.name===name);return 'Chưa rõ mồi'+(i>=0?' '+(i+1):'');};
+window.__shinContigDisplayReadLabel=function(name,rows){const label=window.__shinContigReadLabel(name,rows);const marked=/(?:^|[^A-Z0-9])RE[-_ ]?RUN(?:[0-9]+)?(?=$|[^A-Z0-9])/i.test(String(name||''));return marked&&!/\(rerun\)$/i.test(label)?label+' (rerun)':label;};
 function shortPrimer(s){return window.__shinContigReadLabel(s,alignment)}
+function orderReadsForView(rows){const order={'HV1-15930F':0,'HV1-16431R':1,'HV2-6F':10,'HV3R':20};const rank=row=>{const label=shortPrimer(row.name);return order[label]??({HV1:2,HV2:11,HV3:21}[label.slice(0,3)]??30)};return rows.map((row,i)=>({row,i,k:rank(row)})).sort((a,b)=>a.k-b.k||a.i-b.i).map(item=>item.row);}
 function chooseRead(name,at){selectedRead=name;const id=findSample(name);const opt=Array.from(lidSelect.options).find(o=>o.value.toUpperCase()===id);if(opt&&lidSelect.value!==opt.value){lidSelect.value=opt.value;lidSelect.dispatchEvent(new Event('change'))}
  const ro=Array.from(readSelect.options).find(o=>o.textContent.includes(name));if(ro){readSelect.value=ro.value;readSelect.dispatchEvent(new Event('change'))}if(at!==undefined){const st=$('spfDirectStart');if(st){st.value=String(Math.max(1,at-20));st.dispatchEvent(new Event('change'))}}
  moveTrace();renderGrid()}
@@ -1500,12 +1519,13 @@ function renderGrid(){const name=sel.options[sel.selectedIndex]?.textContent||''
    }
  }
  let cols=positions.map(p=>({p,insertion:0,coord:coordinateIndex[p-1]}));
- window.__shinContigState={cols,alignment,consensus,selectedRead,selectedPos,
+ const viewReads=orderReadsForView(alignment);
+ window.__shinContigState={cols,alignment:viewReads,consensus,selectedRead,selectedPos,
    coordinateIndex,refLength:ref.length};window.__shinContigReference=ref;
  const format=(ch,refBase,isSelected)=>{let cl='caw-base';if(ch===' ')cl+=' empty';else if(ch==='-')cl+=' gap';else if(/[^ACGT-]/.test(ch))cl+=' mix';else if(refBase&&ch!==refBase)cl+=' diff';if(isSelected)cl+=' pick';return `<span class="${cl}">${esc(ch)}</span>`};
  const mk=(label,entry,cls,selected=false)=>{let line='';for(const c of cols){const baseRef=c.insertion?' ':ref[c.p-1];let char=' ',idx=null;if(cls==='ref')char=c.insertion?' ':baseRef;else if(cls==='ruler'){char=c.insertion?'·':c.p%10===0?'│':' ';}else{if(c.insertion){let ins=entry.insert?.get(c.p)||[];char=ins[c.insertion-1]?.base||' ';idx=ins[c.insertion-1]?.index}else{char=entry.map?.get(c.p)||' ';idx=entry.readIndices?.get(c.p)}}line+=`<span data-pos="${c.p}" ${idx?'data-base="'+(entry.orientation==='-'?entry.readLength-idx+1:idx)+'"':''} class="caw-base ${char===' '?'empty':char==='-'?'gap':/[^ACGT-]/.test(char)?'mix':(cls!=='ref'&&cls!=='ruler'&&baseRef!==' '&&char!==baseRef)?'diff':''} " title="rCRS ${c.coord?.label||c.p}${c.coord?.isInsertion&&char!==' '&&char!=='-'?' · insertion '+char:''}${idx?' · read base '+idx:''}">${esc(char)}</span>`}
- return `<div class="caw-line"><div class="caw-side">${cls==='read'?`<button type="button" class="caw-select-read${selected?' selected':''}" data-read="${esc(entry.name)}" title="${esc(entry.name)}">${esc(label)}</button>`:`<b style="font-size:11px">${esc(label)}</b>`}</div><div class="caw-bases ${cls==='ruler'?'caw-ruler':''}" data-kind="${cls}" ${cls==='read'?'data-read="'+esc(entry.name)+'"':''}>${line}</div></div>`};
- const refEntry={map:new Map(positions.map(p=>[p,ref[p-1]])),insert:new Map()};let html=mk('rCRS',refEntry,'ref');for(const al of alignment)html+=mk(shortPrimer(al.name),al,'read',al.name===selectedRead);
+ return `<div class="caw-line"><div class="caw-side" data-hv="${/^HV[123]/.test(label)?label.slice(0,3):''}">${cls==='read'?`<button type="button" class="caw-select-read${selected?' selected':''}" data-read="${esc(entry.name)}" title="${esc(entry.name)}">${esc(label)}</button>`:`<b style="font-size:11px">${esc(label)}</b>`}</div><div class="caw-bases ${cls==='ruler'?'caw-ruler':''}" data-kind="${cls}" ${cls==='read'?'data-read="'+esc(entry.name)+'"':''}>${line}</div></div>`};
+ const refEntry={map:new Map(positions.map(p=>[p,ref[p-1]])),insert:new Map()};let html=mk('rCRS',refEntry,'ref');for(const al of viewReads)html+=mk(window.__shinContigDisplayReadLabel(al.name,alignment),al,'read',al.name===selectedRead);
  // Coordinate ticks belong DIRECTLY above consensus, not as a separate SPF row.
  const ticks=cols.map((c,i)=>!c.coord?.isInsertion&&c.coord?.referencePosition%10===0?`<span class="caw-tick" style="left:calc(var(--caw-cell, 13px) * ${i})">${c.coord.referencePosition}</span>`:'').join('');
  html+=`<div class="caw-line caw-coordinate-line"><div class="caw-side caw-coordinate-side"></div><div class="caw-bases caw-coordinate-bases">${ticks}</div></div>`;
@@ -1812,7 +1832,7 @@ const obs=new MutationObserver(()=>{const name=sel.options[sel.selectedIndex]?.t
   const cc=state.alignment;window.__shinPeakDiagnostics=[];
   for(const row of cc){
    const data=typeof window.__shinTraceForName==='function'?window.__shinTraceForName(row.name):null;
-   const label=window.__shinContigReadLabel(row.name,state.alignment);
+   const label=window.__shinContigDisplayReadLabel(row.name,state.alignment);
    if(!data?.peaks?.length||!data.traces?.length||row.error){out+=`<div class="caw-peak-row"><div class="caw-peak-name">${safeText(label)}</div><div class="caw-empty-trace">${safeText(row.error||'Không có peak position hợp lệ')}</div></div>`;continue}
    const reverse=row.orientation==='-',n=data.peaks.length,nscan=data.traces[0].length;
    const anchors=[];
@@ -1865,7 +1885,7 @@ const obs=new MutationObserver(()=>{const name=sel.options[sel.selectedIndex]?.t
     return `${box}<text x="${(v.j+.5)*cell}" y="17" text-anchor="middle" font-size="${Math.min(cell*.84,12)}" font-weight="${hit?'900':'600'}" font-family="Consolas,monospace" fill="${hit?'#4a2b00':labelColor}">${safeText(base)}</text>`;
    }).join('');
    const paths=d.map((items,ch)=>`<path d="${items.join(' ')}" fill="none" stroke="${colors[ch]}" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
-   out+=`<div class="caw-peak-row ${row.name===state.selectedRead?'selected':''}"><div class="caw-peak-name" title="${safeText(row.name)}"><b>${safeText(label)}</b></div><svg width="${width}" height="${rowHeight}" viewBox="0 0 ${width} ${rowHeight}" data-read="${safeText(row.name)}" role="img" aria-label="Tín hiệu scan gốc theo vị trí read đã ghép"><line x1="0" y1="${rowHeight-bottom}" x2="${width}" y2="${rowHeight-bottom}" stroke="#c8d3df"/>${paths}${labels}</svg></div>`;
+   out+=`<div class="caw-peak-row ${row.name===state.selectedRead?'selected':''}"><div class="caw-peak-name" data-hv="${/^HV[123]/.test(label)?label.slice(0,3):''}" title="${safeText(row.name)}"><b>${safeText(label)}</b></div><svg width="${width}" height="${rowHeight}" viewBox="0 0 ${width} ${rowHeight}" data-read="${safeText(row.name)}" role="img" aria-label="Tín hiệu scan gốc theo vị trí read đã ghép"><line x1="0" y1="${rowHeight-bottom}" x2="${width}" y2="${rowHeight-bottom}" stroke="#c8d3df"/>${paths}${labels}</svg></div>`;
   }
   // Analyze only explicitly selected bases, with actual peak scan and raw A/C/G/T
   // trace amplitudes per read. Never interpret these ratios as mtDNA allele fractions.
@@ -1893,7 +1913,7 @@ const obs=new MutationObserver(()=>{const name=sel.options[sel.selectedIndex]?.t
      const ratio=main.value>0?secondary.value/main.value*100:null;
      const posLabel=c.coord?.label||String(c.p);
      if(count<ratioMax){
-      details+=`<tr><td style="padding:3px 8px">${safeText(posLabel)}</td><td style="padding:3px 8px">${safeText(window.__shinContigReadLabel(row.name,state.alignment))}</td><td style="padding:3px 8px">${main.base} · ${main.value}</td><td style="padding:3px 8px">${secondary.base} · ${secondary.value}</td><td style="padding:3px 8px;font-weight:700">${ratio===null?'—':ratio.toFixed(1)+'%'}</td></tr>`;
+      details+=`<tr><td style="padding:3px 8px">${safeText(posLabel)}</td><td style="padding:3px 8px">${safeText(window.__shinContigDisplayReadLabel(row.name,state.alignment))}</td><td style="padding:3px 8px">${main.base} · ${main.value}</td><td style="padding:3px 8px">${secondary.base} · ${secondary.value}</td><td style="padding:3px 8px;font-weight:700">${ratio===null?'—':ratio.toFixed(1)+'%'}</td></tr>`;
      }
      count++;
     }
@@ -2738,6 +2758,23 @@ body{background:#f1f5f9!important}#workspaceSPF{height:auto!important}#spfDirect
 #spfDirect .direct-controls&gt;label:not(:first-child){display:none!important}
 #spfContigViewer .cv-picker-search{display:block}
 #spfContigViewer,.cvAssemblyWorkspace{min-width:0!important}
+&lt;/style&gt;&lt;style id=&quot;shin-spf-layout-polish&quot;&gt;
+#cvAssemblyWorkspace{--hv1:#386fba;--hv2:#18806e;--hv3:#815db2;--read-gutter:160px;padding:12px 8px}
+#cvAssemblyWorkspace .caw-toolbar,#cawPeakContig .caw-peaks-header{gap:7px 10px;padding:8px 10px;align-items:center}
+#cvAssemblyWorkspace .caw-toolbar&gt;strong{font-size:15px}
+#cvAssemblyWorkspace .caw-toolbar label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#cvAssemblyWorkspace #cawPos{width:84px}
+#cvAssemblyWorkspace .caw-assembly{margin-top:6px;border:1px solid #b9cde0;border-radius:8px}
+#cvAssemblyWorkspace .caw-line{grid-template-columns:var(--read-gutter) minmax(0,1fr)}
+#cvAssemblyWorkspace .caw-side,#cawPeakContig .caw-peak-name{width:var(--read-gutter);min-width:var(--read-gutter);border-left:3px solid transparent}
+#cvAssemblyWorkspace [data-hv=&quot;HV1&quot;]{border-left-color:var(--hv1)}
+#cvAssemblyWorkspace [data-hv=&quot;HV2&quot;]{border-left-color:var(--hv2)}
+#cvAssemblyWorkspace [data-hv=&quot;HV3&quot;]{border-left-color:var(--hv3)}
+#cawPeakContig{margin:8px 0;border-color:#b9cde0}
+#shinSelectedPeakRatio{border:0!important;border-bottom:1px solid #d4e1ed!important;border-radius:0!important;margin:0!important;padding:6px 10px!important;max-height:145px!important}
+#shinSelectedPeakRatio table{font-variant-numeric:tabular-nums}
+#shinSelectedPeakRatio thead th{position:sticky;top:0;background:#eef5fc}
+@media(max-width:720px){#cvAssemblyWorkspace{--read-gutter:125px}#cvAssemblyWorkspace .caw-toolbar-spacer{display:none}}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;header class=&quot;solo-header&quot;&gt;&lt;h1&gt;SPF Explorer&lt;/h1&gt;&lt;small&gt;Đọc SPF trên thiết bị · Alignment · Chromatogram · Peak Ratio&lt;/small&gt;&lt;/header&gt;&lt;main class=&quot;solo-main&quot;&gt;&lt;section id=&quot;workspaceSPF&quot;&gt;&lt;/section&gt;&lt;/main&gt;
 &lt;script id=&quot;spf-direct-reader&quot;&gt;
 
@@ -2961,7 +2998,9 @@ const rev=s=&gt;Array.from(s).reverse().map(c=&gt;comp[c]||&#x27;N&#x27;).join(&
 function getMembers(){return Array.from($(&#x27;cvMembers&#x27;).querySelectorAll(&#x27;code&#x27;)).map(x=&gt;x.textContent.replace(/^(Read|Reference):\s*/i,&#x27;&#x27;))}
 function findSample(s){return (String(s).match(/LN[_-]\d\d[_-][A-Z]{1,4}\d+/i)||[])[0]?.toUpperCase()||&#x27;&#x27;}
 window.__shinContigReadLabel=function(name){const raw=String(name||&#x27;&#x27;).trim();const u=raw.toUpperCase();const explicit=u.match(/(?:^|[^A-Z0-9])(HV[123])[-_ ]?(\d+[FR]|[FR])(?=$|[^A-Z0-9])/);if(explicit){const h=explicit[1],p=explicit[2];if(h===&#x27;HV1&#x27;&amp;&amp;p===&#x27;F&#x27;)return &#x27;HV1-15930F&#x27;;if(h===&#x27;HV1&#x27;&amp;&amp;p===&#x27;R&#x27;)return &#x27;HV1-16431R&#x27;;if(h===&#x27;HV2&#x27;&amp;&amp;p===&#x27;F&#x27;)return &#x27;HV2-6F&#x27;;return h+(p.length===1?&#x27;&#x27;:&#x27;-&#x27;)+p;}const m=u.match(/(?:^|[^A-Z0-9])(\d+[FR])(?=$|[^A-Z0-9])/);if(m){const p=m[1];return ({&#x27;15930F&#x27;:&#x27;HV1-15930F&#x27;,&#x27;16431R&#x27;:&#x27;HV1-16431R&#x27;,&#x27;6F&#x27;:&#x27;HV2-6F&#x27;,&#x27;2F&#x27;:&#x27;HV2-6F&#x27;,&#x27;3R&#x27;:&#x27;HV3R&#x27;,&#x27;1F&#x27;:&#x27;HV1-15930F&#x27;,&#x27;1R&#x27;:&#x27;HV1-16431R&#x27;})[p]||p;}return raw||&#x27;Chưa rõ mồi&#x27;;};
+window.__shinContigDisplayReadLabel=function(name,rows){const label=window.__shinContigReadLabel(name,rows);const marked=/(?:^|[^A-Z0-9])RE[-_ ]?RUN(?:[0-9]+)?(?=$|[^A-Z0-9])/i.test(String(name||&#x27;&#x27;));return marked&amp;&amp;!/\(rerun\)$/i.test(label)?label+&#x27; (rerun)&#x27;:label;};
 function shortPrimer(name){return window.__shinContigReadLabel(name)}
+function orderReadsForView(rows){const order={&#x27;HV1-15930F&#x27;:0,&#x27;HV1-16431R&#x27;:1,&#x27;HV2-6F&#x27;:10,&#x27;HV3R&#x27;:20};const rank=row=&gt;{const label=shortPrimer(row.name);return order[label]??({HV1:2,HV2:11,HV3:21}[label.slice(0,3)]??30)};return rows.map((row,i)=&gt;({row,i,k:rank(row)})).sort((a,b)=&gt;a.k-b.k||a.i-b.i).map(item=&gt;item.row);}
 function chooseRead(name,at){selectedRead=name;const id=findSample(name);const opt=Array.from(lidSelect.options).find(o=&gt;o.value.toUpperCase()===id);if(opt&amp;&amp;lidSelect.value!==opt.value){lidSelect.value=opt.value;lidSelect.dispatchEvent(new Event(&#x27;change&#x27;))}
  const ro=Array.from(readSelect.options).find(o=&gt;o.textContent.includes(name));if(ro){readSelect.value=ro.value;readSelect.dispatchEvent(new Event(&#x27;change&#x27;))}if(at!==undefined){const st=$(&#x27;spfDirectStart&#x27;);if(st){st.value=String(Math.max(1,at-20));st.dispatchEvent(new Event(&#x27;change&#x27;))}}
  moveTrace();renderGrid()}
@@ -3006,12 +3045,13 @@ function renderGrid(){const name=sel.options[sel.selectedIndex]?.textContent||&#
    }
  }
  let cols=positions.map(p=&gt;({p,insertion:0,coord:coordinateIndex[p-1]}));
- window.__shinContigState={cols,alignment,consensus,selectedRead,selectedPos,
+ const viewReads=orderReadsForView(alignment);
+ window.__shinContigState={cols,alignment:viewReads,consensus,selectedRead,selectedPos,
    coordinateIndex,refLength:ref.length};window.__shinContigReference=ref;
  const format=(ch,refBase,isSelected)=&gt;{let cl=&#x27;caw-base&#x27;;if(ch===&#x27; &#x27;)cl+=&#x27; empty&#x27;;else if(ch===&#x27;-&#x27;)cl+=&#x27; gap&#x27;;else if(/[^ACGT-]/.test(ch))cl+=&#x27; mix&#x27;;else if(refBase&amp;&amp;ch!==refBase)cl+=&#x27; diff&#x27;;if(isSelected)cl+=&#x27; pick&#x27;;return `&lt;span class=&quot;${cl}&quot;&gt;${esc(ch)}&lt;/span&gt;`};
  const mk=(label,entry,cls,selected=false)=&gt;{let line=&#x27;&#x27;;for(const c of cols){const baseRef=c.insertion?&#x27; &#x27;:ref[c.p-1];let char=&#x27; &#x27;,idx=null;if(cls===&#x27;ref&#x27;)char=c.insertion?&#x27; &#x27;:baseRef;else if(cls===&#x27;ruler&#x27;){char=c.insertion?&#x27;·&#x27;:c.p%10===0?&#x27;│&#x27;:&#x27; &#x27;;}else{if(c.insertion){let ins=entry.insert?.get(c.p)||[];char=ins[c.insertion-1]?.base||&#x27; &#x27;;idx=ins[c.insertion-1]?.index}else{char=entry.map?.get(c.p)||&#x27; &#x27;;idx=entry.readIndices?.get(c.p)}}line+=`&lt;span data-pos=&quot;${c.p}&quot; ${idx?&#x27;data-base=&quot;&#x27;+(entry.orientation===&#x27;-&#x27;?entry.readLength-idx+1:idx)+&#x27;&quot;&#x27;:&#x27;&#x27;} class=&quot;caw-base ${char===&#x27; &#x27;?&#x27;empty&#x27;:char===&#x27;-&#x27;?&#x27;gap&#x27;:/[^ACGT-]/.test(char)?&#x27;mix&#x27;:(cls!==&#x27;ref&#x27;&amp;&amp;cls!==&#x27;ruler&#x27;&amp;&amp;baseRef!==&#x27; &#x27;&amp;&amp;char!==baseRef)?&#x27;diff&#x27;:&#x27;&#x27;} &quot; title=&quot;rCRS ${c.coord?.label||c.p}${c.coord?.isInsertion&amp;&amp;char!==&#x27; &#x27;&amp;&amp;char!==&#x27;-&#x27;?&#x27; · insertion &#x27;+char:&#x27;&#x27;}${idx?&#x27; · read base &#x27;+idx:&#x27;&#x27;}&quot;&gt;${esc(char)}&lt;/span&gt;`}
- return `&lt;div class=&quot;caw-line&quot;&gt;&lt;div class=&quot;caw-side&quot;&gt;${cls===&#x27;read&#x27;?`&lt;button type=&quot;button&quot; class=&quot;caw-select-read${selected?&#x27; selected&#x27;:&#x27;&#x27;}&quot; data-read=&quot;${esc(entry.name)}&quot; title=&quot;${esc(entry.name)}&quot;&gt;${esc(label)}&lt;/button&gt;`:`&lt;b style=&quot;font-size:11px&quot;&gt;${esc(label)}&lt;/b&gt;`}&lt;/div&gt;&lt;div class=&quot;caw-bases ${cls===&#x27;ruler&#x27;?&#x27;caw-ruler&#x27;:&#x27;&#x27;}&quot; data-kind=&quot;${cls}&quot; ${cls===&#x27;read&#x27;?&#x27;data-read=&quot;&#x27;+esc(entry.name)+&#x27;&quot;&#x27;:&#x27;&#x27;}&gt;${line}&lt;/div&gt;&lt;/div&gt;`};
- const refEntry={map:new Map(positions.map(p=&gt;[p,ref[p-1]])),insert:new Map()};let html=mk(&#x27;rCRS&#x27;,refEntry,&#x27;ref&#x27;);for(const al of alignment)html+=mk(shortPrimer(al.name),al,&#x27;read&#x27;,al.name===selectedRead);
+ return `&lt;div class=&quot;caw-line&quot;&gt;&lt;div class=&quot;caw-side&quot; data-hv=&quot;${/^HV[123]/.test(label)?label.slice(0,3):&#x27;&#x27;}&quot;&gt;${cls===&#x27;read&#x27;?`&lt;button type=&quot;button&quot; class=&quot;caw-select-read${selected?&#x27; selected&#x27;:&#x27;&#x27;}&quot; data-read=&quot;${esc(entry.name)}&quot; title=&quot;${esc(entry.name)}&quot;&gt;${esc(label)}&lt;/button&gt;`:`&lt;b style=&quot;font-size:11px&quot;&gt;${esc(label)}&lt;/b&gt;`}&lt;/div&gt;&lt;div class=&quot;caw-bases ${cls===&#x27;ruler&#x27;?&#x27;caw-ruler&#x27;:&#x27;&#x27;}&quot; data-kind=&quot;${cls}&quot; ${cls===&#x27;read&#x27;?&#x27;data-read=&quot;&#x27;+esc(entry.name)+&#x27;&quot;&#x27;:&#x27;&#x27;}&gt;${line}&lt;/div&gt;&lt;/div&gt;`};
+ const refEntry={map:new Map(positions.map(p=&gt;[p,ref[p-1]])),insert:new Map()};let html=mk(&#x27;rCRS&#x27;,refEntry,&#x27;ref&#x27;);for(const al of viewReads)html+=mk(window.__shinContigDisplayReadLabel(al.name,alignment),al,&#x27;read&#x27;,al.name===selectedRead);
  // Coordinate ticks belong DIRECTLY above consensus, not as a separate SPF row.
  const ticks=cols.map((c,i)=&gt;!c.coord?.isInsertion&amp;&amp;c.coord?.referencePosition%10===0?`&lt;span class=&quot;caw-tick&quot; style=&quot;left:calc(var(--caw-cell, 13px) * ${i})&quot;&gt;${c.coord.referencePosition}&lt;/span&gt;`:&#x27;&#x27;).join(&#x27;&#x27;);
  html+=`&lt;div class=&quot;caw-line caw-coordinate-line&quot;&gt;&lt;div class=&quot;caw-side caw-coordinate-side&quot;&gt;&lt;/div&gt;&lt;div class=&quot;caw-bases caw-coordinate-bases&quot;&gt;${ticks}&lt;/div&gt;&lt;/div&gt;`;
@@ -3294,7 +3334,7 @@ const obs=new MutationObserver(()=&gt;{const name=sel.options[sel.selectedIndex]
   const cc=state.alignment;window.__shinPeakDiagnostics=[];
   for(const row of cc){
    const data=typeof window.__shinTraceForName===&#x27;function&#x27;?window.__shinTraceForName(row.name):null;
-   const label=window.__shinContigReadLabel(row.name);
+   const label=window.__shinContigDisplayReadLabel(row.name);
    if(!data?.peaks?.length||!data.traces?.length||row.error){out+=`&lt;div class=&quot;caw-peak-row&quot;&gt;&lt;div class=&quot;caw-peak-name&quot;&gt;${safeText(label)}&lt;/div&gt;&lt;div class=&quot;caw-empty-trace&quot;&gt;${safeText(row.error||&#x27;Không có peak position hợp lệ&#x27;)}&lt;/div&gt;&lt;/div&gt;`;continue}
    const reverse=row.orientation===&#x27;-&#x27;,n=data.peaks.length,nscan=data.traces[0].length;
    const anchors=[];
@@ -3347,7 +3387,7 @@ const obs=new MutationObserver(()=&gt;{const name=sel.options[sel.selectedIndex]
     return `${box}&lt;text x=&quot;${(v.j+.5)*cell}&quot; y=&quot;17&quot; text-anchor=&quot;middle&quot; font-size=&quot;${Math.min(cell*.84,12)}&quot; font-weight=&quot;${hit?&#x27;900&#x27;:&#x27;600&#x27;}&quot; font-family=&quot;Consolas,monospace&quot; fill=&quot;${hit?&#x27;#4a2b00&#x27;:labelColor}&quot;&gt;${safeText(base)}&lt;/text&gt;`;
    }).join(&#x27;&#x27;);
    const paths=d.map((items,ch)=&gt;`&lt;path d=&quot;${items.join(&#x27; &#x27;)}&quot; fill=&quot;none&quot; stroke=&quot;${colors[ch]}&quot; stroke-width=&quot;1.35&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;/&gt;`).join(&#x27;&#x27;);
-   out+=`&lt;div class=&quot;caw-peak-row ${row.name===state.selectedRead?&#x27;selected&#x27;:&#x27;&#x27;}&quot;&gt;&lt;div class=&quot;caw-peak-name&quot; title=&quot;${safeText(row.name)}&quot;&gt;&lt;b&gt;${safeText(label)}&lt;/b&gt;&lt;/div&gt;&lt;svg width=&quot;${width}&quot; height=&quot;${rowHeight}&quot; viewBox=&quot;0 0 ${width} ${rowHeight}&quot; data-read=&quot;${safeText(row.name)}&quot; role=&quot;img&quot; aria-label=&quot;Tín hiệu scan gốc theo vị trí read đã ghép&quot;&gt;&lt;line x1=&quot;0&quot; y1=&quot;${rowHeight-bottom}&quot; x2=&quot;${width}&quot; y2=&quot;${rowHeight-bottom}&quot; stroke=&quot;#c8d3df&quot;/&gt;${paths}${labels}&lt;/svg&gt;&lt;/div&gt;`;
+   out+=`&lt;div class=&quot;caw-peak-row ${row.name===state.selectedRead?&#x27;selected&#x27;:&#x27;&#x27;}&quot;&gt;&lt;div class=&quot;caw-peak-name&quot; data-hv=&quot;${/^HV[123]/.test(label)?label.slice(0,3):&#x27;&#x27;}&quot; title=&quot;${safeText(row.name)}&quot;&gt;&lt;b&gt;${safeText(label)}&lt;/b&gt;&lt;/div&gt;&lt;svg width=&quot;${width}&quot; height=&quot;${rowHeight}&quot; viewBox=&quot;0 0 ${width} ${rowHeight}&quot; data-read=&quot;${safeText(row.name)}&quot; role=&quot;img&quot; aria-label=&quot;Tín hiệu scan gốc theo vị trí read đã ghép&quot;&gt;&lt;line x1=&quot;0&quot; y1=&quot;${rowHeight-bottom}&quot; x2=&quot;${width}&quot; y2=&quot;${rowHeight-bottom}&quot; stroke=&quot;#c8d3df&quot;/&gt;${paths}${labels}&lt;/svg&gt;&lt;/div&gt;`;
   }
   // Analyze only explicitly selected bases, with actual peak scan and raw A/C/G/T
   // trace amplitudes per read. Never interpret these ratios as mtDNA allele fractions.
@@ -3375,7 +3415,7 @@ const obs=new MutationObserver(()=&gt;{const name=sel.options[sel.selectedIndex]
      const ratio=main.value&gt;0?secondary.value/main.value*100:null;
      const posLabel=c.coord?.label||String(c.p);
      if(count&lt;ratioMax){
-      details+=`&lt;tr&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText(posLabel)}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText(window.__shinContigReadLabel(row.name))}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${main.base} · ${main.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${secondary.base} · ${secondary.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px;font-weight:700&quot;&gt;${ratio===null?&#x27;—&#x27;:ratio.toFixed(1)+&#x27;%&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
+      details+=`&lt;tr&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText(posLabel)}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${safeText(window.__shinContigDisplayReadLabel(row.name))}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${main.base} · ${main.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px&quot;&gt;${secondary.base} · ${secondary.value}&lt;/td&gt;&lt;td style=&quot;padding:3px 8px;font-weight:700&quot;&gt;${ratio===null?&#x27;—&#x27;:ratio.toFixed(1)+&#x27;%&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
      }
      count++;
     }
