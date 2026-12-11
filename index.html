@@ -1340,9 +1340,9 @@ function parseSpf(buf){
  for(let i=0;i<size-215;i++){
   if(![0xc0,0xc2].includes(x[i])||![0x31,0x32].includes(x[i+1])||x[i+2]!==0||x[i+3]!==0||x[i+4]!==0||x[i+5]!==1||x[i+28]!==2)continue;
   try{
-   let name=ptrString(i+205),cp=u32(i+71),len=u32(i+75),mp=u32(i+49),declared=x[i+48];
+   let name=ptrString(i+205),cp=u32(i+71),len=u32(i+75),mp=u32(i+49),declared=u16(i+47);
    if(!name||len<1||len>100000||cp+len>size||mp+8>size||![0xd0,0xd2].includes(x[mp])||!([0x30,0x31,0x32].includes(x[mp+1])))continue;
-   const n=u16(mp+6);if(n>100||n!==declared||mp+8+n*4>size)continue;
+   const n=u16(mp+6);if(n!==declared||mp+8+n*4>size)continue;
    let gapped='';for(let j=cp;j<cp+len;j++)gapped+=alpha[x[j]&15];
    let reads=[],refs=[],unresolved=0;
    for(let k=0;k<n;k++){
@@ -1454,7 +1454,12 @@ const comp={'A':'T','C':'G','G':'C','T':'A','R':'Y','Y':'R','M':'K','K':'M','S':
 const rev=s=>Array.from(s).reverse().map(c=>comp[c]||'N').join('');
 function getMembers(){return Array.from($('cvMembers').querySelectorAll('code')).map(x=>x.textContent.replace(/^(Read|Reference):\s*/i,''))}
 function findSample(s){return (String(s).match(/LN[_-]\d\d[_-][A-Z]{1,4}\d+/i)||[])[0]?.toUpperCase()||''}
-function shortPrimer(s){s=s.toUpperCase();if(/15930F|HV1[-_]?F/.test(s))return 'HV1-15930F';if(/16431R|HV1[-_]?R/.test(s))return 'HV1-16431R';if(/HV2[-_]?6F/.test(s))return 'HV2-6F';if(/HV3[-_]?R/.test(s))return 'HV3R';return 'Read'}
+window.__shinContigReadLabel=function(name,rows=[]){
+ const label=n=>{const s=String(n);const m=s.match(/(?:^|[_-])((?:HV[123][-_]?)?\d{1,5}[FR]|HV[123][-_]?[FR])(?=$|[_ .-])/i);return m?m[1]:s;};
+ const base=label(name);const same=rows.filter(r=>label(r.name).toUpperCase()===base.toUpperCase());
+ return same.length>1?base+' #'+(same.findIndex(r=>r.name===name)+1):base;
+};
+function shortPrimer(s){return window.__shinContigReadLabel(s,alignment)}
 function chooseRead(name,at){selectedRead=name;const id=findSample(name);const opt=Array.from(lidSelect.options).find(o=>o.value.toUpperCase()===id);if(opt&&lidSelect.value!==opt.value){lidSelect.value=opt.value;lidSelect.dispatchEvent(new Event('change'))}
  const ro=Array.from(readSelect.options).find(o=>o.textContent.includes(name));if(ro){readSelect.value=ro.value;readSelect.dispatchEvent(new Event('change'))}if(at!==undefined){const st=$('spfDirectStart');if(st){st.value=String(Math.max(1,at-20));st.dispatchEvent(new Event('change'))}}
  moveTrace();renderGrid()}
@@ -1504,7 +1509,7 @@ function renderGrid(){const name=sel.options[sel.selectedIndex]?.textContent||''
  const format=(ch,refBase,isSelected)=>{let cl='caw-base';if(ch===' ')cl+=' empty';else if(ch==='-')cl+=' gap';else if(/[^ACGT-]/.test(ch))cl+=' mix';else if(refBase&&ch!==refBase)cl+=' diff';if(isSelected)cl+=' pick';return `<span class="${cl}">${esc(ch)}</span>`};
  const mk=(label,entry,cls,selected=false)=>{let line='';for(const c of cols){const baseRef=c.insertion?' ':ref[c.p-1];let char=' ',idx=null;if(cls==='ref')char=c.insertion?' ':baseRef;else if(cls==='ruler'){char=c.insertion?'·':c.p%10===0?'│':' ';}else{if(c.insertion){let ins=entry.insert?.get(c.p)||[];char=ins[c.insertion-1]?.base||' ';idx=ins[c.insertion-1]?.index}else{char=entry.map?.get(c.p)||' ';idx=entry.readIndices?.get(c.p)}}line+=`<span data-pos="${c.p}" ${idx?'data-base="'+(entry.orientation==='-'?entry.readLength-idx+1:idx)+'"':''} class="caw-base ${char===' '?'empty':char==='-'?'gap':/[^ACGT-]/.test(char)?'mix':(cls!=='ref'&&cls!=='ruler'&&baseRef!==' '&&char!==baseRef)?'diff':''} " title="rCRS ${c.coord?.label||c.p}${c.coord?.isInsertion&&char!==' '&&char!=='-'?' · insertion '+char:''}${idx?' · read base '+idx:''}">${esc(char)}</span>`}
  return `<div class="caw-line"><div class="caw-side">${cls==='read'?`<button type="button" class="caw-select-read${selected?' selected':''}" data-read="${esc(entry.name)}" title="${esc(entry.name)}">${esc(label)}</button>`:`<b style="font-size:11px">${esc(label)}</b>`}</div><div class="caw-bases ${cls==='ruler'?'caw-ruler':''}" data-kind="${cls}" ${cls==='read'?'data-read="'+esc(entry.name)+'"':''}>${line}</div></div>`};
- const refEntry={map:new Map(positions.map(p=>[p,ref[p-1]])),insert:new Map()};let html=mk('rCRS',refEntry,'ref');for(const al of alignment)html+=mk((al.name.match(/(HV1[-_]?(?:15930F|16431R)|HV2[-_]?6F|HV3R)/i)||[])[0]||'Read'+' '+al.orientation,al,'read',al.name===selectedRead);
+ const refEntry={map:new Map(positions.map(p=>[p,ref[p-1]])),insert:new Map()};let html=mk('rCRS',refEntry,'ref');for(const al of alignment)html+=mk(shortPrimer(al.name),al,'read',al.name===selectedRead);
  // Coordinate ticks belong DIRECTLY above consensus, not as a separate SPF row.
  const ticks=cols.map((c,i)=>!c.coord?.isInsertion&&c.coord?.referencePosition%10===0?`<span class="caw-tick" style="left:calc(var(--caw-cell, 13px) * ${i})">${c.coord.referencePosition}</span>`:'').join('');
  html+=`<div class="caw-line caw-coordinate-line"><div class="caw-side caw-coordinate-side"></div><div class="caw-bases caw-coordinate-bases">${ticks}</div></div>`;
@@ -1548,7 +1553,7 @@ function parseSavedPlacements(buf){
   try{
    const name=str(at+205),mp=u32(at+49),sz=u32(at+75),cp=u32(at+71);
    if(!name||!sz||sz>20000||cp+sz>n||mp+8>=n||![0xd0,0xd2].includes(x[mp]))continue;
-   const num=u16(mp+6);if(!num||num>30||mp+8+num*4>n)continue;
+   const num=u16(mp+6);if(!num||mp+8+num*4>n)continue;
    let entries=[];
    for(let k=0;k<num;k++){
     const placement=objects.get(u32(mp+8+k*4));if(placement==null||!record(placement))continue;
@@ -1811,7 +1816,7 @@ const obs=new MutationObserver(()=>{const name=sel.options[sel.selectedIndex]?.t
   const cc=state.alignment;window.__shinPeakDiagnostics=[];
   for(const row of cc){
    const data=typeof window.__shinTraceForName==='function'?window.__shinTraceForName(row.name):null;
-   const label=(row.name.match(/HV1[-_]?(?:15930F|16431R)|HV2[-_]?6F|HV3R/i)||[])[0]||'Read';
+   const label=window.__shinContigReadLabel(row.name,state.alignment);
    if(!data?.peaks?.length||!data.traces?.length||row.error){out+=`<div class="caw-peak-row"><div class="caw-peak-name">${safeText(label)}</div><div class="caw-empty-trace">${safeText(row.error||'Không có peak position hợp lệ')}</div></div>`;continue}
    const reverse=row.orientation==='-',n=data.peaks.length,nscan=data.traces[0].length;
    const anchors=[];
@@ -1892,7 +1897,7 @@ const obs=new MutationObserver(()=>{const name=sel.options[sel.selectedIndex]?.t
      const ratio=main.value>0?secondary.value/main.value*100:null;
      const posLabel=c.coord?.label||String(c.p);
      if(count<ratioMax){
-      details+=`<tr><td style="padding:3px 8px">${safeText(posLabel)}</td><td style="padding:3px 8px">${safeText((row.name.match(/HV1[-_]?(?:15930F|16431R)|HV2[-_]?6F|HV3R/i)||[])[0]||row.name)}</td><td style="padding:3px 8px">${main.base} · ${main.value}</td><td style="padding:3px 8px">${secondary.base} · ${secondary.value}</td><td style="padding:3px 8px;font-weight:700">${ratio===null?'—':ratio.toFixed(1)+'%'}</td></tr>`;
+      details+=`<tr><td style="padding:3px 8px">${safeText(posLabel)}</td><td style="padding:3px 8px">${safeText(window.__shinContigReadLabel(row.name,state.alignment))}</td><td style="padding:3px 8px">${main.base} · ${main.value}</td><td style="padding:3px 8px">${secondary.base} · ${secondary.value}</td><td style="padding:3px 8px;font-weight:700">${ratio===null?'—':ratio.toFixed(1)+'%'}</td></tr>`;
      }
      count++;
     }
@@ -2129,7 +2134,7 @@ function parse(input){
    standalone.push({id,name:name(p),rawName:tag==='cCrm'?str(u32(t+44),u32(t+48)):''});continue;
   }
   if(x[p+28]!==2)fail('Chưa hỗ trợ loại đối tượng trong project');
-  const mp=u32(p+49),n=u16(p+47);if(!sig(mp,[208,210])||u16(mp+6)!==n||n>100)fail('Danh sách read của contig không hợp lệ');
+  const mp=u32(p+49),n=u16(p+47);if(!sig(mp,[208,210])||u16(mp+6)!==n)fail('Danh sách read của contig không hợp lệ');
   check(mp+8,n*4);const members=[],memberNames=[],reads=[],refs=[];
   for(let j=0;j<n;j++){
    const mid=u32(mp+8+4*j),q=placements.map.get(mid);if(q===undefined||x[q+28]!==4)fail('Thiếu read thành viên');
