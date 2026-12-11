@@ -4464,13 +4464,14 @@ if(document.readyState==='complete')setTimeout(init,1500);else window.addEventLi
     wrapper=document.createElement('details');wrapper.id='shinSPFFilterPanel';
     wrapper.open=true;
     const heading=document.createElement('summary');
-    heading.textContent='Lọc SPF · giữ theo đuôi -1 hoặc danh sách LID';
+    heading.textContent='3. Lọc SPF · giữ theo đuôi -1 hoặc danh sách LID';
     wrapper.appendChild(heading);
    }
    if(panel.parentNode!==wrapper)wrapper.appendChild(panel);
    const frame=document.getElementById('shinSPFExplorerFrame');
-   if(wrapper.parentNode!==host||(frame&&wrapper.nextElementSibling!==frame)){
-    host.insertBefore(wrapper,frame&&frame.parentNode===host?frame:host.firstChild);
+   if(wrapper.parentNode!==host||(frame&&frame.nextElementSibling!==wrapper)){
+    if(frame&&frame.parentNode===host)frame.after(wrapper);
+    else host.appendChild(wrapper);
    }
   }
   window.__shinSPFFilterVisible={refresh};
