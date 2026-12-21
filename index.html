@@ -365,7 +365,7 @@ refreshBatches();
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;wrap&quot;&gt;&lt;header class=&quot;hero&quot;&gt;&lt;small&gt;LOCAL • SANGER WORKFLOW&lt;/small&gt;&lt;h1&gt;AB1 Finder&lt;/h1&gt;&lt;p&gt;Tìm file Sanger theo LID và mồi 1F, 1R, 2F, 3R trong ZIP. Toàn bộ dữ liệu được đọc trực tiếp trên thiết bị của bạn.&lt;/p&gt;&lt;/header&gt;
 &lt;section class=&quot;pane&quot;&gt;&lt;h2&gt;1. Chọn dữ liệu ZIP&lt;/h2&gt;&lt;div class=&quot;drop&quot; id=&quot;drop&quot; tabindex=&quot;0&quot; role=&quot;button&quot; aria-label=&quot;Chọn file ZIP&quot;&gt;&lt;div&gt;&lt;strong id=&quot;zipName&quot;&gt;Chưa có tệp ZIP&lt;/strong&gt;&lt;span id=&quot;zipNote&quot;&gt;Nhấp để chọn hoặc kéo thả một tệp .zip chứa các file .ab1&lt;/span&gt;&lt;/div&gt;&lt;button id=&quot;choose&quot; type=&quot;button&quot;&gt;Chọn ZIP&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;file&quot; id=&quot;zipInput&quot; accept=&quot;.zip,application/zip,application/x-zip-compressed&quot;/&gt;&lt;div class=&quot;stats&quot; id=&quot;stats&quot; style=&quot;display:none&quot;&gt;&lt;div class=&quot;stat&quot;&gt;&lt;b id=&quot;sAll&quot;&gt;0&lt;/b&gt;&lt;span&gt;File AB1 trong ZIP&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;stat&quot;&gt;&lt;b id=&quot;sLid&quot;&gt;0&lt;/b&gt;&lt;span&gt;LID nhận diện&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;stat&quot;&gt;&lt;b id=&quot;sVisible&quot;&gt;0&lt;/b&gt;&lt;span&gt;Kết quả phù hợp&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;section class=&quot;pane&quot;&gt;&lt;h2&gt;2. Tìm kiếm và chọn mồi&lt;/h2&gt;&lt;div class=&quot;filters&quot;&gt;&lt;div&gt;&lt;label for=&quot;lid&quot;&gt;Mã LID (tìm chuỗi trong tên file)&lt;/label&gt;&lt;input id=&quot;lid&quot; type=&quot;text&quot; placeholder=&quot;Ví dụ: LN_26_AG7678&quot; autocomplete=&quot;off&quot;/&gt;&lt;/div&gt;&lt;div&gt;&lt;label for=&quot;primer&quot;&gt;Mồi cần tải&lt;/label&gt;&lt;select id=&quot;primer&quot;&gt;&lt;option value=&quot;ALL&quot;&gt;Tất cả 4 mồi&lt;/option&gt;&lt;option value=&quot;1F&quot;&gt;HV1-15930F (1F)&lt;/option&gt;&lt;option value=&quot;1R&quot;&gt;HV1-16431R (1R)&lt;/option&gt;&lt;option value=&quot;6F&quot;&gt;HV2-6F (6F / 2F)&lt;/option&gt;&lt;option value=&quot;3R&quot;&gt;HV3R (3R)&lt;/option&gt;&lt;option value=&quot;UNKNOWN&quot;&gt;Mồi chưa nhận diện&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;/div&gt;&lt;details style=&quot;margin-top:12px;padding:10px 12px;border:1px solid #d4e4e9;border-radius:9px;background:#f7fbfc&quot;&gt;&lt;summary style=&quot;cursor:pointer;font-weight:700;color:#164a61&quot;&gt;Cấu hình tên mồi / alias theo batch&lt;/summary&gt;&lt;p class=&quot;foot&quot; style=&quot;margin:8px 0&quot;&gt;Mỗi nhóm cách nhau bằng dấu phẩy. Chọn &lt;b&gt;Áp dụng&lt;/b&gt; để nhận diện lại các file AB1 đã nạp. Ví dụ: &lt;code&gt;HV2-6F,6F,HV2F,2F&lt;/code&gt;.&lt;/p&gt;&lt;div style=&quot;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px&quot;&gt;&lt;label&gt;HV1-15930F / 1F&lt;input id=&quot;alias1F&quot; type=&quot;text&quot; value=&quot;HV1-15930F,15930F,HV1F,1F&quot; style=&quot;width:100%;box-sizing:border-box&quot;&gt;&lt;/label&gt;&lt;label&gt;HV1-16431R / 1R&lt;input id=&quot;alias1R&quot; type=&quot;text&quot; value=&quot;HV1-16431R,16431R,HV1R,1R&quot; style=&quot;width:100%;box-sizing:border-box&quot;&gt;&lt;/label&gt;&lt;label&gt;HV2-6F / 6F&lt;input id=&quot;alias6F&quot; type=&quot;text&quot; value=&quot;HV2-6F,HV2-2F,6F,HV26F,HV2F,2F&quot; style=&quot;width:100%;box-sizing:border-box&quot;&gt;&lt;/label&gt;&lt;label&gt;HV3R / 3R&lt;input id=&quot;alias3R&quot; type=&quot;text&quot; value=&quot;HV3R,HV3-R,3R&quot; style=&quot;width:100%;box-sizing:border-box&quot;&gt;&lt;/label&gt;&lt;/div&gt;&lt;button id=&quot;applyPrimerAliases&quot; type=&quot;button&quot; class=&quot;secondary&quot; style=&quot;margin-top:10px&quot;&gt;Áp dụng alias mồi&lt;/button&gt;&lt;span id=&quot;aliasNote&quot; style=&quot;margin-left:8px;font-size:12px;color:#55717f&quot;&gt;&lt;/span&gt;&lt;/details&gt;&lt;p class=&quot;foot&quot;&gt;Nhận diện cả tên file và thư mục trong ZIP; ưu tiên tên file. Tên mồi chưa nhận diện được hiển thị là &lt;b&gt;Chưa nhận diện&lt;/b&gt;, không tự gán nhầm sang mồi khác.&lt;/p&gt;&lt;/section&gt;
-&lt;section class=&quot;pane&quot;&gt;&lt;div class=&quot;toolbar&quot;&gt;&lt;div&gt;&lt;h2 style=&quot;margin:0 0 4px&quot;&gt;3. Chọn file và tải về&lt;/h2&gt;&lt;div class=&quot;status&quot; id=&quot;msg&quot;&gt;Hãy chọn ZIP để xem kết quả.&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;buttons&quot;&gt;&lt;button class=&quot;secondary&quot; id=&quot;selAll&quot; disabled&gt;Chọn tất cả kết quả&lt;/button&gt;&lt;button class=&quot;ghost&quot; id=&quot;clear&quot; disabled&gt;Bỏ chọn&lt;/button&gt;&lt;button id=&quot;download&quot; disabled&gt;Tải vào thư mục&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;tablewrap&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;width:45px&quot;&gt;&lt;input id=&quot;checkHeader&quot; type=&quot;checkbox&quot; aria-label=&quot;Chọn tất cả kết quả&quot; disabled/&gt;&lt;/th&gt;&lt;th&gt;Tên file .ab1&lt;/th&gt;&lt;th&gt;LID&lt;/th&gt;&lt;th&gt;Mồi&lt;/th&gt;&lt;th&gt;Kích thước&lt;/th&gt;&lt;th&gt;Tải&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;rows&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;&lt;div class=&quot;empty&quot;&gt;Chưa có dữ liệu&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;p class=&quot;foot&quot;&gt;Chọn thư mục một lần để lưu tất cả file &lt;b&gt;.ab1&lt;/b&gt; đã chọn vào cùng một thư mục, không nén ZIP và không chia thư mục con. Tên trùng được thêm hậu tố để tránh ghi đè.&lt;/p&gt;&lt;p id=&quot;exportStatus&quot; class=&quot;status&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;&lt;/section&gt;&lt;/div&gt;
+&lt;section class=&quot;pane&quot;&gt;&lt;div class=&quot;toolbar&quot;&gt;&lt;div&gt;&lt;h2 style=&quot;margin:0 0 4px&quot;&gt;3. Chọn file và tải về&lt;/h2&gt;&lt;div class=&quot;status&quot; id=&quot;msg&quot;&gt;Hãy chọn ZIP để xem kết quả.&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;buttons&quot;&gt;&lt;button class=&quot;secondary&quot; id=&quot;selAll&quot; disabled&gt;Chọn tất cả kết quả&lt;/button&gt;&lt;button class=&quot;ghost&quot; id=&quot;clear&quot; disabled&gt;Bỏ chọn&lt;/button&gt;&lt;button id=&quot;download&quot; disabled&gt;Tải file đã chọn&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;tablewrap&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;width:45px&quot;&gt;&lt;input id=&quot;checkHeader&quot; type=&quot;checkbox&quot; aria-label=&quot;Chọn tất cả kết quả&quot; disabled/&gt;&lt;/th&gt;&lt;th&gt;Tên file .ab1&lt;/th&gt;&lt;th&gt;LID&lt;/th&gt;&lt;th&gt;Mồi&lt;/th&gt;&lt;th&gt;Kích thước&lt;/th&gt;&lt;th&gt;Tải&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;rows&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;&lt;div class=&quot;empty&quot;&gt;Chưa có dữ liệu&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;p class=&quot;foot&quot;&gt;Các file &lt;b&gt;.ab1&lt;/b&gt; đã chọn tải trực tiếp về thư mục Downloads mặc định của trình duyệt, không ZIP và không chia thư mục. Nếu trình duyệt hỏi cho phép tải nhiều file, chọn Cho phép. Vị trí lưu do cài đặt tải xuống của trình duyệt quyết định.&lt;/p&gt;&lt;p id=&quot;exportStatus&quot; class=&quot;status&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;&lt;/section&gt;&lt;/div&gt;
 &lt;script&gt;/*!
 
 JSZip v3.10.1 - A JavaScript class for generating and reading zip files
@@ -393,47 +393,46 @@ function detectLid(s){const b=basename(s).toUpperCase();const m=b.match(/LN[_-]?
 function norm(s){return s.toUpperCase().replace(/[^A-Z0-9]/g,&#x27;&#x27;)}
 function refresh(){let q=norm($(&#x27;lid&#x27;).value.trim()),p=$(&#x27;primer&#x27;).value;filtered=entries.filter(e=&gt;(!q||norm(e.name).includes(q))&amp;&amp;(p===&#x27;ALL&#x27;||e.primer===p));$(&#x27;sVisible&#x27;).textContent=filtered.length;$(&#x27;msg&#x27;).textContent=`${filtered.length} / ${entries.length} file phù hợp • ${[...selected].filter(n=&gt;filtered.some(e=&gt;e.path===n)).length} file đang chọn trong kết quả`;
 const r=$(&#x27;rows&#x27;);r.replaceChildren();if(!filtered.length){let tr=document.createElement(&#x27;tr&#x27;),td=document.createElement(&#x27;td&#x27;);td.colSpan=6;td.innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;Không tìm thấy file phù hợp với LID và mồi đã chọn.&lt;/div&gt;&#x27;;tr.append(td);r.append(tr)}else{for(let i=0;i&lt;filtered.length;i++){const e=filtered[i],tr=document.createElement(&#x27;tr&#x27;);const chk=document.createElement(&#x27;input&#x27;);chk.type=&#x27;checkbox&#x27;;chk.checked=selected.has(e.path);chk.setAttribute(&#x27;aria-label&#x27;,&#x27;Chọn &#x27;+e.name);chk.addEventListener(&#x27;change&#x27;,()=&gt;{chk.checked?selected.add(e.path):selected.delete(e.path);updateControls()});const cellCheck=tr.insertCell();cellCheck.append(chk);const name=tr.insertCell();name.className=&#x27;file-name&#x27;;name.textContent=e.name;name.title=e.path;const lid=tr.insertCell();lid.textContent=e.lid;const pc=tr.insertCell();const chip=document.createElement(&#x27;span&#x27;);chip.className=&#x27;chip&#x27;;chip.textContent=({&#x27;1F&#x27;:&#x27;HV1-15930F&#x27;,&#x27;1R&#x27;:&#x27;HV1-16431R&#x27;,&#x27;6F&#x27;:&#x27;HV2-6F&#x27;,&#x27;3R&#x27;:&#x27;HV3R&#x27;,&#x27;UNKNOWN&#x27;:&#x27;Chưa nhận diện&#x27;})[e.primer]||e.primer;pc.append(chip);const size=tr.insertCell();size.textContent=fmt(e.size);const act=tr.insertCell();const btn=document.createElement(&#x27;button&#x27;);btn.className=&#x27;secondary&#x27;;btn.dataset.ab1Export=&#x27;row&#x27;;btn.textContent=&#x27;Tải AB1&#x27;;btn.addEventListener(&#x27;click&#x27;,()=&gt;downloadOne(e));act.append(btn);r.append(tr)}}updateControls()}
-function updateControls(){let n=selected.size;let m=filtered.filter(e=&gt;selected.has(e.path)).length;$(&#x27;download&#x27;).disabled=!n||exporting;$(&#x27;download&#x27;).textContent=exporting?&#x27;Đang lưu...&#x27;:n?`Tải ${n} AB1 vào thư mục`:&#x27;Tải vào thư mục&#x27;;document.querySelectorAll(&#x27;[data-ab1-export]&#x27;).forEach(el=&gt;el.disabled=exporting);$(&#x27;selAll&#x27;).disabled=!filtered.length;$(&#x27;clear&#x27;).disabled=!n;$(&#x27;checkHeader&#x27;).disabled=!filtered.length;$(&#x27;checkHeader&#x27;).checked=filtered.length&gt;0&amp;&amp;m===filtered.length;$(&#x27;checkHeader&#x27;).indeterminate=m&gt;0&amp;&amp;m&lt;filtered.length;$(&#x27;msg&#x27;).textContent=`${filtered.length} / ${entries.length} file phù hợp • ${m} file đang chọn trong kết quả`}
+function updateControls(){let n=selected.size;let m=filtered.filter(e=&gt;selected.has(e.path)).length;$(&#x27;download&#x27;).disabled=!n||exporting;$(&#x27;download&#x27;).textContent=exporting?&#x27;Đang tải...&#x27;:n?`Tải ${n} file AB1`:&#x27;Tải file đã chọn&#x27;;document.querySelectorAll(&#x27;[data-ab1-export]&#x27;).forEach(el=&gt;el.disabled=exporting);$(&#x27;selAll&#x27;).disabled=!filtered.length;$(&#x27;clear&#x27;).disabled=!n;$(&#x27;checkHeader&#x27;).disabled=!filtered.length;$(&#x27;checkHeader&#x27;).checked=filtered.length&gt;0&amp;&amp;m===filtered.length;$(&#x27;checkHeader&#x27;).indeterminate=m&gt;0&amp;&amp;m&lt;filtered.length;$(&#x27;msg&#x27;).textContent=`${filtered.length} / ${entries.length} file phù hợp • ${m} file đang chọn trong kết quả`}
 async function load(f){if(!f)return;if(!/\.zip$/i.test(f.name)){alert(&#x27;Vui lòng chọn file .zip&#x27;);return}$(&#x27;zipName&#x27;).textContent=f.name;$(&#x27;zipNote&#x27;).textContent=&#x27;Đang đọc file ZIP...&#x27;;$(&#x27;msg&#x27;).textContent=&#x27;Đang đọc...&#x27;;$(&#x27;rows&#x27;).innerHTML=&#x27;&lt;tr&gt;&lt;td colspan=&quot;6&quot;&gt;&lt;div class=&quot;empty&quot;&gt;Đang lập danh sách file AB1...&lt;/div&gt;&lt;/td&gt;&lt;/tr&gt;&#x27;;try{const z=await JSZip.loadAsync(f,{checkCRC32:false});let a=[];for(const [path,item] of Object.entries(z.files)){if(item.dir||!/\.ab1$/i.test(path))continue;let size=item._data?.uncompressedSize??0;a.push({path,name:basename(path),size,primer:detectPrimer(path),lid:detectLid(path),item})}a.sort((x,y)=&gt;x.lid.localeCompare(y.lid)||x.primer.localeCompare(y.primer)||x.name.localeCompare(y.name));zip=z;entries=a;selected.clear();$(&#x27;zipNote&#x27;).textContent=&#x27;Đã đọc &#x27;+a.length+&#x27; file AB1. Không tải dữ liệu lên máy chủ.&#x27;;$(&#x27;stats&#x27;).style.display=&#x27;flex&#x27;;$(&#x27;sAll&#x27;).textContent=a.length;$(&#x27;sLid&#x27;).textContent=new Set(a.filter(x=&gt;x.lid!==&#x27;—&#x27;).map(x=&gt;x.lid)).size;refresh()}catch(err){zip=null;entries=[];selected.clear();$(&#x27;zipNote&#x27;).textContent=&#x27;Không mở được ZIP: &#x27;+err.message;alert(&#x27;Không thể mở ZIP: &#x27;+err.message);refresh()}}
 async function exportFiles(arr){
  if(!arr.length||exporting)return;
  exporting=true;updateControls();
  const status=$(&#x27;exportStatus&#x27;);
- status.textContent=&#x27;Chọn thư mục lưu AB1...&#x27;;
- let saved=0,renamed=0,port=null;
+ status.textContent=&#x27;Đang chuẩn bị tải AB1...&#x27;;
+ let requested=0,renamed=0,port=null;
  try{
   const channel=new MessageChannel();port=channel.port1;
-  // The sandbox stays isolated; the top-level page opens the native directory picker.
+  // Transfer only to the enclosing page on the same device, never to a server.
   function receive(){
    return new Promise((resolve,reject)=&gt;{
     port.onmessage=({data})=&gt;{
      if(data?.type===&#x27;error&#x27;){const e=new Error(data.message);e.name=data.name||&#x27;Error&#x27;;reject(e)}
      else resolve(data);
     };
-    port.onmessageerror=()=&gt;reject(new Error(&#x27;Không nhận được phản hồi lưu file.&#x27;));
+    port.onmessageerror=()=&gt;reject(new Error(&#x27;Không nhận được phản hồi tải file.&#x27;));
    });
   }
   let response=receive();
-  window.parent.postMessage({type:&#x27;SHIN_AB1_FOLDER_EXPORT&#x27;,count:arr.length},&#x27;*&#x27;,[channel.port2]);
+  window.parent.postMessage({type:&#x27;SHIN_AB1_DIRECT_DOWNLOAD&#x27;,count:arr.length},&#x27;*&#x27;,[channel.port2]);
   const ready=await response;
-  if(ready?.type!==&#x27;ready&#x27;)throw new Error(&#x27;Không mở được thư mục.&#x27;);
+  if(ready?.type!==&#x27;ready&#x27;)throw new Error(&#x27;Không bắt đầu được lượt tải.&#x27;);
   for(const e of arr){
-   status.textContent=`Đang lưu ${saved+1}/${arr.length}: ${e.name}`;
+   status.textContent=`Đang tải ${requested+1}/${arr.length}: ${e.name}`;
    const bytes=await e.item.async(&#x27;uint8array&#x27;);
    response=receive();
    port.postMessage({type:&#x27;file&#x27;,name:e.name,bytes},[bytes.buffer]);
    const result=await response;
-   if(result?.type!==&#x27;saved&#x27;)throw new Error(&#x27;Không xác nhận được file đã lưu.&#x27;);
-   saved++;
+   if(result?.type!==&#x27;requested&#x27;)throw new Error(&#x27;Không gửi được yêu cầu tải file.&#x27;);
+   requested++;
    if(result.name!==e.name)renamed++;
   }
   response=receive();port.postMessage({type:&#x27;done&#x27;});
   const done=await response;
-  if(done?.type!==&#x27;done&#x27;)throw new Error(&#x27;Không xác nhận được kết quả lưu.&#x27;);
-  status.textContent=`Đã lưu ${saved}/${arr.length} file AB1 vào thư mục ${ready.folder}.`+(renamed?` ${renamed} file được đổi tên để tránh ghi đè hoặc tên không hợp lệ.`:&#x27;&#x27;);
+  if(done?.type!==&#x27;done&#x27;)throw new Error(&#x27;Không xác nhận được lượt tải.&#x27;);
+  status.textContent=`Đã gửi yêu cầu tải ${requested}/${arr.length} file AB1. Kiểm tra Downloads (Ctrl+J) của trình duyệt.`+(renamed?` ${renamed} tên file được điều chỉnh để tránh trùng trong danh sách tải hoặc tên không hợp lệ.`:&#x27;&#x27;);
  }catch(err){
-  if(err.name===&#x27;AbortError&#x27;&amp;&amp;!saved)status.textContent=&#x27;Đã hủy chọn thư mục. Chưa lưu file nào.&#x27;;
-  else status.textContent=`Đã lưu ${saved}/${arr.length} file. ${err.message}`;
+  status.textContent=`Đã gửi yêu cầu tải ${requested}/${arr.length} file. ${err.message}`;
   try{port?.postMessage({type:&#x27;abort&#x27;})}catch(_){}
  }finally{
   port?.close();exporting=false;updateControls();
@@ -453,13 +452,13 @@ window.addEventListener(&#x27;message&#x27;,function(ev){
 })();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" ></iframe>
 </section>
-<script id="shin-ab1-folder-export">
+<script id="shin-ab1-direct-download">
 (function(){
 'use strict';
 let active=false;
 function safeName(name){
  let filename=String(name).replace(/[\\/]/g,'_').replace(/[<>:"|?*\x00-\x1f]/g,'_').replace(/[. ]+$/g,'');
- if(!/\.ab1$/i.test(filename))throw new Error('Chỉ được lưu file .ab1.');
+ if(!/\.ab1$/i.test(filename))throw new Error('Chỉ được tải file .ab1.');
  if(/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(filename))filename='_'+filename;
  return filename;
 }
@@ -469,52 +468,43 @@ function uniqueName(name,existing){
  while(existing.has(candidate.toLowerCase()))candidate=`${stem}_${i++}${ext}`;
  return candidate;
 }
-window.addEventListener('message',async event=>{
+function requestDownload(bytes,name){
+ const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+ const a=document.createElement('a');a.href=url;a.download=name;
+ // A normal browser download, not a file-system picker or directory upload.
+ a.style.display='none';document.body.append(a);
+ try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+}
+window.addEventListener('message',event=>{
  const frame=document.getElementById('ab1FinderFrame'),port=event.ports?.[0],request=event.data;
- if(!frame||event.source!==frame.contentWindow||request?.type!=='SHIN_AB1_FOLDER_EXPORT'||!port)return;
+ if(!frame||event.source!==frame.contentWindow||request?.type!=='SHIN_AB1_DIRECT_DOWNLOAD'||!port)return;
  function fail(error){
-  port.postMessage({type:'error',name:error.name,message:error.message||'Không lưu được AB1.'});
+  port.postMessage({type:'error',message:error.message||'Không gửi được yêu cầu tải AB1.'});
   port.close();
  }
- if(active){fail(new Error('Một lượt lưu AB1 đang chạy.'));return;}
+ if(active){fail(new Error('Một lượt tải AB1 đang chạy.'));return;}
  if(!Number.isSafeInteger(request.count)||request.count<1){fail(new Error('Số file không hợp lệ.'));return;}
- if(typeof window.showDirectoryPicker!=='function'){
-  fail(new Error('Trình duyệt chưa hỗ trợ lưu trực tiếp vào thư mục. Hãy mở Shin AI bằng Chrome hoặc Microsoft Edge trên máy tính qua HTTPS.'));
-  return;
- }
  active=true;
- try{
-  // The activation from the iframe click propagates to the top-level page.
-  const folder=await window.showDirectoryPicker({mode:'readwrite',id:'shin-ab1-export'});
-  const existing=new Set();
-  for await(const name of folder.keys())existing.add(name.toLowerCase());
-  let saved=0,busy=false;
-  function finish(){active=false;port.close();}
-  port.onmessage=async ({data})=>{
-   if(data?.type==='abort'){finish();return;}
-   if(data?.type==='done'){
-    if(saved!==request.count||busy){fail(new Error('Chưa lưu đủ file.'));active=false;return;}
-    port.postMessage({type:'done'});finish();return;
-   }
-   if(data?.type!=='file'||busy||saved>=request.count||typeof data.name!=='string'||!(data.bytes instanceof Uint8Array)){
-    fail(new Error('Dữ liệu AB1 không hợp lệ.'));active=false;return;
-   }
-   busy=true;
-   try{
-    const name=uniqueName(data.name,existing);
-    const file=await folder.getFileHandle(name,{create:true});
-    const writable=await file.createWritable();
-    try{await writable.write(data.bytes);await writable.close();}
-    catch(error){try{await writable.abort();}catch(_){}throw error;}
-    existing.add(name.toLowerCase());
-    saved++;port.postMessage({type:'saved',name});
-   }catch(error){
-    fail(error);active=false;
-   }finally{busy=false;}
-  };
-  port.onmessageerror=()=>{fail(new Error('Không đọc được dữ liệu AB1.'));active=false;};
-  port.postMessage({type:'ready',folder:folder.name});
- }catch(error){active=false;fail(error);}
+ const names=new Set();let requested=0;
+ function finish(){active=false;port.close();}
+ port.onmessage=({data})=>{
+  if(data?.type==='abort'){finish();return;}
+  if(data?.type==='done'){
+   if(requested!==request.count){fail(new Error('Chưa gửi đủ yêu cầu tải.'));active=false;return;}
+   port.postMessage({type:'done'});finish();return;
+  }
+  if(data?.type!=='file'||requested>=request.count||typeof data.name!=='string'||!(data.bytes instanceof Uint8Array)){
+   fail(new Error('Dữ liệu AB1 không hợp lệ.'));active=false;return;
+  }
+  try{
+   const name=uniqueName(data.name,names);
+   requestDownload(data.bytes,name);
+   names.add(name.toLowerCase());
+   requested++;port.postMessage({type:'requested',name});
+  }catch(error){fail(error);active=false;}
+ };
+ port.onmessageerror=()=>{fail(new Error('Không đọc được dữ liệu AB1.'));active=false;};
+ port.postMessage({type:'ready'});
 });
 })();
 </script>
